@@ -1,0 +1,1065 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Solea Guest Flow Map</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: header + tabs. Both tabs use the same lane grid: columns are groups (flow) or people (swimlane), time runs down, arrows drawn in an SVG layer behind the cards. */
+:root {
+  --bg: #f6f7f6;
+  --surface: #ffffff;
+  --fg: #1b2420;
+  --muted: #5d6a64;
+  --line: #d9dfdc;
+  --accent: #1f6f5c;
+  --ok: #2f8a57;   --ok-bg: #e2f3e8;
+  --part: #a86c12; --part-bg: #fbeed3;
+  --gap: #b04545;  --gap-bg: #f8e4e4;
+  --extra: #3a64a8; --extra-bg: #e1eaf8;
+  --font-display: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --fg: #e4ebe7; --muted: #9aa8a1; --line: #2f3a35; --accent: #5cc3a6;
+  --ok: #6fcf97; --ok-bg: #18301f; --part: #e3b15c; --part-bg: #33270f; --gap: #e88a8a; --gap-bg: #351a1a; --extra: #8ab0ee; --extra-bg: #1a2438;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --fg: #e4ebe7; --muted: #9aa8a1; --line: #2f3a35; --accent: #5cc3a6;
+  --ok: #6fcf97; --ok-bg: #18301f; --part: #e3b15c; --part-bg: #33270f; --gap: #e88a8a; --gap-bg: #351a1a; --extra: #8ab0ee; --extra-bg: #1a2438;
+  color-scheme: dark; }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.5; }
+.wrap { max-width: 1440px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px; }
+header { display: grid; gap: 6px; margin-bottom: 18px; }
+.eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 3.4vw, 34px); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+.lede { color: var(--muted); max-width: 72ch; margin: 0; }
+.stats, .legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.stats { margin-top: 10px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid transparent; }
+.pill b { font-variant-numeric: tabular-nums; }
+.s-ok { background: var(--ok-bg); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+.s-part { background: var(--part-bg); color: var(--part); border-color: color-mix(in srgb, var(--part) 35%, transparent); }
+.s-gap { background: var(--gap-bg); color: var(--gap); border: 1px dashed color-mix(in srgb, var(--gap) 50%, transparent); }
+.s-extra { background: var(--extra-bg); color: var(--extra); border-color: color-mix(in srgb, var(--extra) 35%, transparent); }
+
+.tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 8px 0 22px; padding: 6px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line)); }
+.tab { appearance: none; display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 16px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.tab .num { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font: 800 14px var(--font-display); border: 2px solid currentColor; }
+.tab .t { display: grid; gap: 1px; min-width: 0; }
+.tab .t b { font: 700 16px var(--font-display); color: inherit; }
+.tab .t small { font-size: 12.5px; color: var(--muted); }
+.tab:hover { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); color: var(--fg); }
+.tab[aria-selected="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 30%, transparent); }
+.tab[aria-selected="true"] .t small { color: color-mix(in srgb, var(--surface) 80%, transparent); }
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .tab { transition: none; } }
+
+.panel { display: grid; gap: 18px; }
+.panel.off { position: absolute; left: -100000px; top: 0; width: 1400px; visibility: hidden; pointer-events: none; }
+.intro { display: grid; gap: 8px; }
+h2 { font-family: var(--font-display); font-size: 19px; margin: 0; }
+.sub { color: var(--muted); margin: 0; font-size: 13.5px; max-width: 80ch; }
+.note { font-size: 12.5px; color: var(--muted); margin: 0; }
+code { font-family: var(--font-mono); font-size: 12px; background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0 4px; border-radius: 3px; }
+
+/* Lane grid shared by both diagrams */
+.vl-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.vl { position: relative; display: grid; row-gap: 46px; padding-bottom: 28px; }
+.vl .stripe { grid-row: 1 / -1; z-index: 0; margin-bottom: -28px; }
+.vl .stripe.alt { background: color-mix(in srgb, var(--fg) 3%, transparent); }
+.vl .stripe.gaplane { background: repeating-linear-gradient(135deg, transparent 0 9px, color-mix(in srgb, var(--gap) 6%, transparent) 9px 18px); }
+.vl .lh { grid-row: 1; z-index: 2; padding: 14px 10px 12px; border-bottom: 1px solid var(--line); font: 700 13px var(--font-display); text-align: center; background: var(--surface); }
+.vl .lh small { display: block; font: 400 11.5px var(--font-body); color: var(--muted); margin-top: 2px; }
+.vl .lh.c-ok { color: var(--ok); box-shadow: inset 0 -3px 0 var(--ok); }
+.vl .lh.c-part { color: var(--part); box-shadow: inset 0 -3px 0 var(--part); }
+.vl .lh.c-gap { color: var(--gap); box-shadow: inset 0 -3px 0 var(--gap); }
+.vl .lh.c-extra { color: var(--extra); box-shadow: inset 0 -3px 0 var(--extra); }
+.vl .phase { grid-column: 1; z-index: 2; padding: 2px 8px 0 14px; font: 700 11px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+.vl .band { grid-column: 1 / -1; z-index: 0; border-top: 1px dashed var(--line); margin-top: -23px; }
+.vl svg { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; overflow: visible; }
+.vl .edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.vl .edge.g { stroke: var(--gap); stroke-dasharray: 5 4; }
+.vl .head { fill: var(--muted); }
+.vl .head.g { fill: var(--gap); }
+.vl .elabel { position: absolute; z-index: 3; font: 500 11px var(--font-mono); color: var(--muted); background: var(--surface); padding: 1px 5px; border-radius: 4px; white-space: nowrap; transform: translate(-50%, -50%); }
+.vl .elabel.g { color: var(--gap); }
+.cell { z-index: 2; align-self: start; margin: 0 16px; display: grid; gap: 10px; }
+.step { position: relative; padding: 10px 12px; border-radius: 8px; font-size: 13px; line-height: 1.4; border: 1px solid transparent; background: var(--surface); }
+.step i { display: block; font: 500 10.5px var(--font-mono); font-style: normal; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.step b { display: block; font-weight: 600; font-size: 13.5px; }
+.step span { display: block; color: var(--muted); margin-top: 3px; font-size: 12.5px; }
+.step.ok { background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+.step.part { background: var(--part-bg); border-color: color-mix(in srgb, var(--part) 40%, transparent); }
+.step.gap { background: var(--gap-bg); border: 1px dashed color-mix(in srgb, var(--gap) 65%, transparent); }
+.step.gap b { color: var(--gap); }
+.step.extra { background: var(--extra-bg); border-color: color-mix(in srgb, var(--extra) 35%, transparent); }
+
+#flow-grid { grid-template-columns: 92px repeat(5, minmax(220px, 1fr)); grid-template-rows: auto repeat(10, auto); min-width: 1230px; }
+#lane-grid { grid-template-columns: 92px repeat(9, minmax(140px, 1fr)); grid-template-rows: auto repeat(13, auto); min-width: 1400px; }
+#squad-grid { grid-template-columns: 92px repeat(5, minmax(210px, 1fr)); grid-template-rows: auto repeat(9, auto); min-width: 1150px; }
+#arch-grid { grid-template-columns: 92px repeat(6, minmax(185px, 1fr)); grid-template-rows: auto repeat(7, auto); min-width: 1230px; }
+.step.ext { background: color-mix(in srgb, var(--fg) 6%, var(--surface)); border: 1px solid var(--line); }
+.s-ext { background: color-mix(in srgb, var(--fg) 6%, var(--surface)); color: var(--muted); border-color: var(--line); }
+.step .mods { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.step .mods em { font: 500 11px var(--font-mono); font-style: normal; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--surface) 70%, transparent); border: 1px solid color-mix(in srgb, var(--ok) 25%, transparent); }
+#lane-grid .step { font-size: 12.5px; }
+#lane-grid .step b { font-size: 13px; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.fact h3 { font: 700 14px var(--font-display); margin: 0 0 8px; }
+.fact ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; }
+.fact li::marker { color: var(--accent); }
+.step .ids { display: block; margin-top: 6px; font: 500 10.5px var(--font-mono); color: var(--muted); }
+
+
+/* Ecosystem diagram (tab 4) */
+.eco-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+svg.eco { display: block; width: 100%; min-width: 960px; height: auto; }
+.eco text { font-family: var(--font-body); fill: var(--fg); }
+.eco .ttl { font: 800 26px var(--font-display); fill: #c8342b; text-anchor: middle; }
+.eco .nl { font-size: 14px; font-weight: 600; text-anchor: middle; }
+.eco .ns { font-size: 12.5px; fill: var(--muted); text-anchor: middle; }
+.eco .stp { font: 800 20px var(--font-display); text-anchor: middle; }
+.eco .ed { fill: none; stroke: var(--fg); stroke-width: 1.6; }
+.eco .ahf { fill: var(--fg); }
+.eco .el { font-size: 11.5px; fill: var(--muted); text-anchor: middle; paint-order: stroke; stroke: var(--surface); stroke-width: 6px; stroke-linejoin: round; }
+.eco .api { fill: none; stroke: var(--fg); stroke-width: 1.6; }
+.eco .bt { font: 700 14px var(--font-display); }
+.eco .lt { font: 500 11px var(--font-mono); letter-spacing: .08em; fill: var(--muted); }
+.eco .tile { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+.eco .tl { font-size: 12px; font-weight: 600; text-anchor: middle; }
+.eco .ts { font-size: 11px; fill: var(--muted); text-anchor: middle; }
+.eco .hc { fill: color-mix(in srgb, #1f8a70 9%, var(--surface)); stroke: color-mix(in srgb, #1f8a70 45%, var(--line)); }
+.eco .core { fill: color-mix(in srgb, #7b4bd1 9%, var(--surface)); stroke: color-mix(in srgb, #7b4bd1 45%, var(--line)); }
+.eco .chip { fill: var(--surface); stroke: color-mix(in srgb, #1f8a70 40%, var(--line)); }
+.eco .chip.cc { stroke: color-mix(in srgb, #7b4bd1 40%, var(--line)); }
+.eco .ct { font-size: 12px; text-anchor: middle; }
+.eco .grp { fill: none; stroke: var(--fg); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.eco .nt, .eco .lg { font-size: 13px; }
+.eco .ft { font-size: 12px; fill: var(--muted); }
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); width: fit-content; }
+.seg button { appearance: none; border: 0; background: transparent; color: var(--muted); font: 600 13px var(--font-body); padding: 6px 14px; border-radius: 7px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Client vision: "Solea App Interface (Reference)" board, all 69 boxes / 63 lines, read 28 Nov 2026 &nbsp;·&nbsp; current app: zuroy-web develop d251b910 &nbsp;·&nbsp; ecosystem: daloy forge, 28 Nov 2026</span>
+    <h1>Solea Guest Flow Map</h1>
+    <p class="lede">The client's board shows where the Solea guest app should go: a full stay-booking app in the style of Ascott, with IHG and Hilton ideas layered in. Every tab compares the <b>current app</b> (zuroy, live at Solea) with the <b>ecosystem</b>: the hotel suite being built in the daloy repo, which the zuroy guest app moves into. The current app is an in-stay concierge reached by room QR; almost everything before arrival is built in the ecosystem.</p>
+    <div class="stats">
+      <span class="pill s-ok">In current app <b>3</b></span>
+      <span class="pill s-part">Current app, partly <b>7</b></span>
+      <span class="pill s-gap">Ecosystem, to build <b>15</b></span>
+      <span class="pill s-extra">Current app only, carried over <b>6</b></span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-flow" aria-controls="flow" aria-selected="true" data-tab="flow"><span class="num">1</span><span class="t"><b>Guest journey</b><small>Current app vs ecosystem, per board screen</small></span></button>
+    <button class="tab" role="tab" id="tab-swimlane" aria-controls="swimlane" aria-selected="false" data-tab="swimlane"><span class="num">2</span><span class="t"><b>Swimlane by user</b><small>Who does what: current app vs ecosystem</small></span></button>
+    <button class="tab" role="tab" id="tab-squad" aria-controls="squad" aria-selected="false" data-tab="squad"><span class="num">3</span><span class="t"><b>QR entry + Solea Squad</b><small>Current app vs ecosystem: gate, app, points</small></span></button>
+    <button class="tab" role="tab" id="tab-arch" aria-controls="arch" aria-selected="false" data-tab="arch"><span class="num">4</span><span class="t"><b>Architecture</b><small>Current app vs ecosystem diagrams</small></span></button>
+  </nav>
+
+  <!-- FLOW -->
+  <section class="panel" id="flow" role="tabpanel" aria-labelledby="tab-flow">
+    <div class="intro">
+      <h2>The guest journey: current app vs ecosystem</h2>
+      <p class="sub">Arrows follow the board's own taps, from launch to booking and after. Each card is one capability on the board; the grey line lists every board screen it covers, so all 35 Ascott, 12 IHG and 4 Hilton screens appear once. Status is strict: "In current app" means zuroy already does the same job for a guest. Everything in the current app moves into the ecosystem at cutover.</p>
+    </div>
+    <div class="vl-scroll">
+      <div class="vl" id="flow-grid">
+        <div class="stripe" style="grid-column:1"></div>
+        <div class="stripe" style="grid-column:2"></div>
+        <div class="stripe alt" style="grid-column:3"></div>
+        <div class="stripe gaplane" style="grid-column:4"></div>
+        <div class="stripe gaplane" style="grid-column:5"></div>
+        <div class="stripe alt" style="grid-column:6"></div>
+
+        <div class="lh" style="grid-column:1"></div>
+        <div class="lh c-ok" style="grid-column:2">In current app<small>same job, done in zuroy</small></div>
+        <div class="lh c-part" style="grid-column:3">Current app, partly<small>narrower form; ecosystem extends it</small></div>
+        <div class="lh c-gap" style="grid-column:4">Ecosystem, to build<small>stay booking path</small></div>
+        <div class="lh c-gap" style="grid-column:5">Ecosystem, to build<small>accounts, offers, extras</small></div>
+        <div class="lh c-extra" style="grid-column:6">Current app only<small>in-stay, not on the board; carried over</small></div>
+
+        <div class="phase" style="grid-row:2">Entry</div>
+        <div class="phase" style="grid-row:3">Home</div>
+        <div class="phase" style="grid-row:6">Choose stay</div>
+        <div class="phase" style="grid-row:9">Pay</div>
+        <div class="phase" style="grid-row:11">After</div>
+        <div class="band" style="grid-row:3"></div>
+        <div class="band" style="grid-row:6"></div>
+        <div class="band" style="grid-row:9"></div>
+        <div class="band" style="grid-row:11"></div>
+
+        <!-- r2 -->
+        <div class="cell" style="grid-column:3;grid-row:2"><div class="step part" id="f-P01"><b>Launch: ways in</b><span>Current app: room QR scan + splash. Ecosystem: QR opens a web page asking about Solea Squad membership; members go to the app, others stay on web as guests</span><span class="ids">Ascott 01</span></div></div>
+        <div class="cell" style="grid-column:5;grid-row:2"><div class="step gap" id="f-B02"><b>Solea Squad accounts</b><span>Sign in, register (referral, residency, consent), forgot password, join card. Planned inside the native app</span><span class="ids">Ascott 02 · 03 · 04 · Hilton B2</span></div></div>
+        <!-- r3 -->
+        <div class="cell" style="grid-column:2;grid-row:3"><div class="step ok" id="f-HB6"><b>AI chat from Home</b><span>Chat bubble, AI assistant, hand-off to staff</span><span class="ids">Hilton B6</span></div></div>
+        <div class="cell" style="grid-column:3;grid-row:3"><div class="step part" id="f-P05"><b>Home / Discover</b><span>Current app: services, resort map, rate your stay. Ecosystem adds: offers, hotels, cities, brands rows</span><span class="ids">Ascott 05</span></div></div>
+        <div class="cell" style="grid-column:5;grid-row:3"><div class="step gap" id="f-B07"><b>Account tab, language, currency</b><span>Profile, membership pitch, saved language + currency. Today English and PHP only</span><span class="ids">Ascott 07 · 08</span></div></div>
+        <div class="cell" style="grid-column:6;grid-row:3"><div class="step extra" id="f-Z1"><b>Luggage assist</b><span>On the guest Home</span></div></div>
+        <!-- r4 -->
+        <div class="cell" style="grid-column:2;grid-row:4"><div class="step ok" id="f-HB3"><b>Browse by theme</b><span>Guest Services icon grid and category cards. In-stay only, not for choosing a hotel</span><span class="ids">Hilton B3</span></div></div>
+        <div class="cell" style="grid-column:3;grid-row:4"><div class="step part" id="f-P09"><b>Notifications</b><span>Current app: announcements, request status, chat unread. No inbox screen</span><span class="ids">Ascott 09</span></div></div>
+        <div class="cell" style="grid-column:4;grid-row:4"><div class="step gap" id="f-B10"><b>Stay search</b><span>Destination list, recent searches; IHG asks dates + guests in the same form; pinned search bar. Today: menu search only</span><span class="ids">Ascott 10 · 10b · 10c · IHG A3 · Hilton B1</span></div></div>
+        <div class="cell" style="grid-column:5;grid-row:4"><div class="step gap" id="f-B11"><b>Offers + vouchers</b><span>Offer page, offer booking form, participating hotels, members-only vouchers, "View All"</span><span class="ids">Ascott 11 · 29 · 30 · Hilton B5</span></div></div>
+        <div class="cell" style="grid-column:6;grid-row:4"><div class="step extra" id="f-Z2"><b>Guest service requests</b><span>Preset requests with questions</span></div></div>
+        <!-- r5 -->
+        <div class="cell" style="grid-column:2;grid-row:5"><div class="step ok" id="f-H13"><b>Property notices</b><span>Announcements with a guest audience</span><span class="ids">Ascott 13</span></div></div>
+        <div class="cell" style="grid-column:3;grid-row:5"><div class="step part" id="f-PMAP"><b>Map</b><span>Current app: resort map with hotspots. Ecosystem: map pins with hotel preview</span><span class="ids">IHG A6 (map pin)</span></div></div>
+        <div class="cell" style="grid-column:4;grid-row:5"><div class="step gap" id="f-B26"><b>Hotel results</b><span>Hotels per city with price, sort by price, filters (budget, brand, type), browse by stay type</span><span class="ids">Ascott 26 · 26b · 26c · Hilton B4</span></div></div>
+        <div class="cell" style="grid-column:5;grid-row:5"><div class="step gap" id="f-BA6"><b>Save hotels</b><span>Heart on a hotel, Wishlists tab</span><span class="ids">IHG A6 (heart, wishlist)</span></div></div>
+        <div class="cell" style="grid-column:6;grid-row:5"><div class="step extra" id="f-Z3"><b>Court booking</b><span>Rules, equipment, free hours, reschedule</span></div></div>
+        <!-- r6 -->
+        <div class="cell" style="grid-column:4;grid-row:6"><div class="step gap" id="f-B12"><b>Property page</b><span>Gallery, notice, stay card with edit, address, reviews, amenities, "from" price, See rooms and rates</span><span class="ids">Ascott 12 · 25</span></div></div>
+        <div class="cell" style="grid-column:5;grid-row:6"><div class="step gap" id="f-B27"><b>Brand + best-rate pages</b><span>Brand video and web page, best-rate guarantee page, IHG native brand map</span><span class="ids">Ascott 20 · 20b · 27 · 28 · IHG A6 (brand map)</span></div></div>
+        <div class="cell" style="grid-column:6;grid-row:6"><div class="step extra" id="f-Z4"><b>Module registration</b><span>e.g. Fit Health Club</span></div></div>
+        <!-- r7 -->
+        <div class="cell" style="grid-column:4;grid-row:7"><div class="step gap" id="f-B14"><b>Dates, guests, currency</b><span>Stay form, calendar, currency list. Today pickers exist only for tables and courts</span><span class="ids">Ascott 14 · 15 · 16</span></div></div>
+        <div class="cell" style="grid-column:6;grid-row:7"><div class="step extra" id="f-Z5"><b>Table reservation + pre-order</b><span>Restaurants, dining menu, tray</span></div></div>
+        <div class="cell" style="grid-column:5;grid-row:7"><div class="step gap" id="f-APP"><b>Native member app</b><span>React Native, App Store + Play Store, all Solea properties; web stays for non-members</span><span class="ids">Solea plan (not on board)</span></div></div>
+        <!-- r8 -->
+        <div class="cell" style="grid-column:5;grid-row:8"><div class="step gap" id="f-SQ"><b>Solea Squad points</b><span>Earn on in-room dining, orders, bookings and hotel stays</span><span class="ids">Solea plan · Ascott 18 "earn" · IHG A4</span></div></div>
+        <div class="cell" style="grid-column:4;grid-row:8"><div class="step gap" id="f-B17"><b>Room + rate selection</b><span>Room cards, 14 rates, member vs public, points or cash toggle, rates inside the room card</span><span class="ids">Ascott 17 · 18 · IHG A4 · A5</span></div></div>
+        <!-- r9 -->
+        <div class="cell" style="grid-column:3;grid-row:9"><div class="step part" id="f-P19"><b>Checkout</b><span>Current app: dining checkout with Charge to Room, Cash, Card terminal, GCash. Ecosystem: stay checkout, with IHG's option to continue at the public rate</span><span class="ids">Ascott 19 · IHG A1</span></div></div>
+        <div class="cell" style="grid-column:4;grid-row:9"><div class="step gap" id="f-B23"><b>Card validation</b><span>Card form; card is checked now, payment collected at check-in</span><span class="ids">Ascott 23</span></div></div>
+        <!-- r10 -->
+        <div class="cell" style="grid-column:3;grid-row:10"><div class="step part" id="f-P21"><b>Price breakdown</b><span>Current app: tray totals. Ecosystem: room, service charge, tax, per night, hotel currency + estimate</span><span class="ids">Ascott 21 · 22</span></div></div>
+        <div class="cell" style="grid-column:5;grid-row:10"><div class="step gap" id="f-B24"><b>Leave-checkout warning</b><span>"Changing your stay?" with stay or start over</span><span class="ids">Ascott 24</span></div></div>
+        <!-- r11 -->
+        <div class="cell" style="grid-column:3;grid-row:11"><div class="step part" id="f-P06"><b>My bookings</b><span>Current app: My Requests for in-stay orders and bookings. Ecosystem: stay reservations list</span><span class="ids">Ascott 06</span></div></div>
+        <div class="cell" style="grid-column:4;grid-row:11"><div class="step gap" id="f-BA2"><b>Find a booking</b><span>Confirmation number + last name, upcoming and past stays, no account needed</span><span class="ids">IHG A2</span></div></div>
+        <div class="cell" style="grid-column:6;grid-row:11"><div class="step extra" id="f-Z6"><b>Feedback + farewell</b><span>Star rating, farewell page after check-out</span></div></div>
+      </div>
+    </div>
+
+    <div class="facts">
+      <div class="fact">
+        <h3>Decisions the board asks Solea to make</h3>
+        <ul>
+          <li>Can a guest switch to a public rate at checkout, or must they join?</li>
+          <li>Can a guest find a reservation without an account? Which booking sources count?</li>
+          <li>When does the guest enter dates and guests: in search, or on the property page?</li>
+          <li>Which currency is charged, which is shown, and does the choice persist after sign-in?</li>
+        </ul>
+      </div>
+      <div class="fact">
+        <h3>What the ecosystem adds underneath</h3>
+        <ul>
+          <li>A new booking engine web app, linked from the hotel's main website. Its backend also serves stay booking in the mobile app. Built from tuloy in daloy. In the current app, stays only arrive from OPERA (XML upload and auto-sync); zuroy creates none.</li>
+          <li>Guest identity. Today a guest is a room session, tied to a QR token and reset at check-out.</li>
+          <li>A payment gateway: card validation for flexible rates, prepay for non-refundable. Today "Card" means a terminal brought to the room; no gateway in code.</li>
+          <li>A daily room allotment from OPERA into the engine, and the scripted OPERA bot to write new reservations back.</li>
+          <li>Multi-property content: hotels, cities, brands. The current app runs one property per install; the ecosystem holds many properties per hotel group.</li>
+        </ul>
+      </div>
+      <div class="fact">
+        <h3>How to read the status</h3>
+        <ul>
+          <li>Board items not tested by its author (sign-in result, search results, Confirm booking) are still listed as vision.</li>
+          <li>"Current app only" items are in-stay services the board does not show. They move into the ecosystem with the guest app port.</li>
+          <li>No decision on the board is marked approved yet.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SWIMLANE -->
+  <section class="panel off" id="swimlane" role="tabpanel" aria-labelledby="tab-swimlane">
+    <div class="intro">
+      <h2>Who does what across a stay: current app vs ecosystem</h2>
+      <p class="sub">Each column is a person or system; time runs down from booking to check-out. Solid cards run in the current app (zuroy) today. Dashed red cards are what the ecosystem adds, placed in the lane that would own them, including a new booking + payments lane.</p>
+      <div class="legend">
+        <span class="pill s-ok">In current app</span>
+        <span class="pill s-part">Current app, partly</span>
+        <span class="pill s-gap">Ecosystem, to build</span>
+      </div>
+    </div>
+    <div class="vl-scroll">
+      <div class="vl" id="lane-grid">
+        <div class="stripe" style="grid-column:1"></div>
+        <div class="stripe" style="grid-column:2"></div>
+        <div class="stripe alt" style="grid-column:3"></div>
+        <div class="stripe" style="grid-column:4"></div>
+        <div class="stripe alt" style="grid-column:5"></div>
+        <div class="stripe" style="grid-column:6"></div>
+        <div class="stripe alt" style="grid-column:7"></div>
+        <div class="stripe gaplane" style="grid-column:8"></div>
+        <div class="stripe alt" style="grid-column:9"></div>
+        <div class="stripe" style="grid-column:10"></div>
+
+        <div class="lh" style="grid-column:1"></div>
+        <div class="lh" style="grid-column:2">Guest<small>room session in current app</small></div>
+        <div class="lh" style="grid-column:3">AI assistant<small>system</small></div>
+        <div class="lh" style="grid-column:4">Kitchen / F&amp;B<small>kitchen board</small></div>
+        <div class="lh" style="grid-column:5">Guest services<small>GSO, HK, engineering</small></div>
+        <div class="lh" style="grid-column:6">Recreation<small>courts, gym</small></div>
+        <div class="lh" style="grid-column:7">Front office<small>Room Ops</small></div>
+        <div class="lh c-gap" style="grid-column:8">Booking, app + Squad<small>ecosystem, to build</small></div>
+        <div class="lh" style="grid-column:9">OPERA PMS<small>system</small></div>
+        <div class="lh" style="grid-column:10">Admin<small>setup, reports</small></div>
+
+        <div class="phase" style="grid-row:2">Setup</div>
+        <div class="phase" style="grid-row:3">Book</div>
+        <div class="phase" style="grid-row:7">Arrive</div>
+        <div class="phase" style="grid-row:9">Browse</div>
+        <div class="phase" style="grid-row:10">Order</div>
+        <div class="phase" style="grid-row:11">Fulfil</div>
+        <div class="phase" style="grid-row:12">Track</div>
+        <div class="phase" style="grid-row:13">Leave</div>
+        <div class="band" style="grid-row:3"></div>
+        <div class="band" style="grid-row:7"></div>
+        <div class="band" style="grid-row:9"></div>
+        <div class="band" style="grid-row:10"></div>
+        <div class="band" style="grid-row:11"></div>
+        <div class="band" style="grid-row:12"></div>
+        <div class="band" style="grid-row:13"></div>
+
+        <div class="cell" style="grid-column:10;grid-row:2"><div class="step ok" id="s-A1"><b>Set up the property</b><span>Rooms, menus, modules, map, knowledge, feature flags</span></div></div>
+
+        <div class="cell" style="grid-column:2;grid-row:3"><div class="step gap" id="s-V1"><b>Sign in to Solea Squad, or book as guest</b><span>Member app or web · Ascott 01–04</span></div></div>
+        <div class="cell" style="grid-column:2;grid-row:4"><div class="step gap" id="s-V2"><b>Search a stay</b><span>Destination, dates, guests · Ascott 10, 14–16, 26 · IHG A3</span></div></div>
+        <div class="cell" style="grid-column:8;grid-row:4"><div class="step gap" id="s-BE1"><b>Booking engine: availability + rates</b><span>Ecosystem booking web (from tuloy, in daloy), linked from the hotel website; daily OPERA allotment, member + public rates</span></div></div>
+        <div class="cell" style="grid-column:2;grid-row:5"><div class="step gap" id="s-V3"><b>Choose room + rate</b><span>Ascott 12, 17–18 · IHG A1, A4, A5</span></div></div>
+        <div class="cell" style="grid-column:2;grid-row:6"><div class="step gap" id="s-V4"><b>Review + confirm</b><span>Breakdown, card form · Ascott 19, 21–23</span></div></div>
+        <div class="cell" style="grid-column:8;grid-row:6"><div class="step gap" id="s-BE2"><b>Validate card or prepay, create booking</b><span>Flexible rate: card check, pay at check-in. Non-refundable: prepay</span></div></div>
+        <div class="cell" style="grid-column:9;grid-row:6"><div class="step gap" id="s-O0"><b>Reservation in OPERA</b><span>Written by the scripted OPERA bot; today OPERA only sends data out</span></div></div>
+
+        <div class="cell" style="grid-column:9;grid-row:7"><div class="step ok" id="s-O1"><b>Arrivals</b><span>XML upload or auto-sync agent</span></div></div>
+        <div class="cell" style="grid-column:7;grid-row:7"><div class="step ok" id="s-F1"><b>Check in arrival</b><span>Room QR printed from templates</span></div></div>
+
+        <div class="cell" style="grid-column:2;grid-row:8"><div class="step ok" id="s-G1"><b>Scan room QR</b><span>Current app: splash, then Home</span></div></div>
+        <div class="cell" style="grid-column:8;grid-row:8"><div class="step gap" id="s-GATE"><b>Membership gate</b><span>Web page: Solea Squad member? Yes opens app or store; no stays on web</span></div></div>
+        <div class="cell" style="grid-column:8;grid-row:9"><div class="step gap" id="s-APP"><b>Member app</b><span>React Native; same services, earns points</span></div></div>
+
+        <div class="cell" style="grid-column:2;grid-row:9"><div class="step ok" id="s-G2"><b>Browse</b><span>Dining, restaurants, services, modules, resort map</span></div></div>
+        <div class="cell" style="grid-column:3;grid-row:9"><div class="step ok" id="s-AI1"><b>Answer questions</b><span>From the knowledge base</span></div></div>
+        <div class="cell" style="grid-column:7;grid-row:9"><div class="step ok" id="s-F2"><b>Tick Charge to Room</b><span>Per room, cleared at check-out</span></div></div>
+
+        <div class="cell" style="grid-column:2;grid-row:10"><div class="step ok" id="s-G3"><b>Order or book</b><span>Dining checkout, service request, court booking, module sign-up</span></div></div>
+
+        <div class="cell" style="grid-column:4;grid-row:11"><div class="step ok" id="s-K1"><b>Kitchen board</b><span>Accept or decline, prepare, deliver, collect payment</span></div></div>
+        <div class="cell" style="grid-column:5;grid-row:11"><div class="step ok" id="s-S1"><b>Inbox request</b><span>Accept, decline, deliver item or fix</span></div></div>
+        <div class="cell" style="grid-column:6;grid-row:11"><div class="step ok" id="s-R1"><b>Confirm booking</b><span>Equipment, walk-ins, closures</span></div></div>
+
+        <div class="cell" style="grid-column:2;grid-row:12">
+          <div class="step ok" id="s-G7"><b>Track + chat</b><span>My Requests status, chat bubble, announcements</span></div>
+          <div class="step gap" id="s-V5"><b>My stays, find a booking</b><span>Ascott 06 · IHG A2</span></div>
+        </div>
+        <div class="cell" style="grid-column:3;grid-row:12"><div class="step ok" id="s-AI2"><b>Intent check</b><span>Escalates to staff, blocks prompt injection</span></div></div>
+        <div class="cell" style="grid-column:5;grid-row:12"><div class="step ok" id="s-S2"><b>Staff reply</b><span>Messages takeover; staff can start a chat</span></div></div>
+
+        <div class="cell" style="grid-column:4;grid-row:13"><div class="step part" id="s-K2"><b>Room charges to bill</b><span>No posting to OPERA in code; settled outside zuroy</span></div></div>
+        <div class="cell" style="grid-column:7;grid-row:13"><div class="step ok" id="s-F3"><b>Check out</b><span>Room session reset; undo same day</span></div></div>
+        <div class="cell" style="grid-column:8;grid-row:14"><div class="step gap" id="s-PTS"><b>Award Squad points</b><span>Member's dining, orders, bookings, hotel stay</span></div></div>
+        <div class="cell" style="grid-column:9;grid-row:13"><div class="step ok" id="s-O2"><b>Departures</b><span>Auto check-out</span></div></div>
+
+        <div class="cell" style="grid-column:2;grid-row:14"><div class="step ok" id="s-G8"><b>Rate stay, farewell</b><span><code>/farewell</code></span></div></div>
+        <div class="cell" style="grid-column:10;grid-row:14"><div class="step ok" id="s-A2"><b>Analytics</b><span>Rooms, stays, visits, orders</span></div></div>
+      </div>
+    </div>
+    <p class="note">Booking lane reflects decisions of 28 Nov 2026: booking engine built in the ecosystem (daloy) after the guest app cutover, daily OPERA allotment, scripted bot writes reservations to OPERA, card validation or prepay by rate. Checked in code: Charge to Room flag, room transfer, intent escalation, prompt-injection gate, court free hours, kitchen Done window; no OPERA posting or payment gateway exists.</p>
+  </section>
+
+  <!-- SQUAD -->
+  <section class="panel off" id="squad" role="tabpanel" aria-labelledby="tab-squad">
+    <div class="intro">
+      <h2>QR entry, member app and Solea Squad points</h2>
+      <p class="sub">Solea's plan, not on the client board: the room QR first opens a web page asking whether the guest has a Solea Squad membership. Members go to the React Native app (or the store to install it); everyone else stays on the web, as in the current app. The gate, app and points are built in the ecosystem. Members earn reward points on what they buy, including in-room dining, orders, bookings and hotel stays.</p>
+      <div class="legend">
+        <span class="pill s-ok">In current app</span>
+        <span class="pill s-part">Current app, partly</span>
+        <span class="pill s-gap">Ecosystem, to build</span>
+      </div>
+    </div>
+    <div class="vl-scroll">
+      <div class="vl" id="squad-grid">
+        <div class="stripe" style="grid-column:1"></div>
+        <div class="stripe" style="grid-column:2"></div>
+        <div class="stripe gaplane" style="grid-column:3"></div>
+        <div class="stripe gaplane" style="grid-column:4"></div>
+        <div class="stripe gaplane" style="grid-column:5"></div>
+        <div class="stripe alt" style="grid-column:6"></div>
+
+        <div class="lh" style="grid-column:1"></div>
+        <div class="lh c-ok" style="grid-column:2">Guest on web<small>current app, ported to ecosystem</small></div>
+        <div class="lh c-gap" style="grid-column:3">Membership gate<small>ecosystem, new web page</small></div>
+        <div class="lh c-gap" style="grid-column:4">Member app<small>ecosystem, React Native</small></div>
+        <div class="lh c-gap" style="grid-column:5">Solea Squad<small>ecosystem, membership + points</small></div>
+        <div class="lh c-ok" style="grid-column:6">Staff + systems<small>current app</small></div>
+
+        <div class="phase" style="grid-row:2">Scan</div>
+        <div class="phase" style="grid-row:3">Route</div>
+        <div class="phase" style="grid-row:4">Join</div>
+        <div class="band" style="grid-row:3"></div>
+        <div class="phase" style="grid-row:7">Use</div>
+        <div class="phase" style="grid-row:9">Earn</div>
+        <div class="band" style="grid-row:4"></div>
+        <div class="band" style="grid-row:7"></div>
+        <div class="band" style="grid-row:9"></div>
+
+        <div class="cell" style="grid-column:2;grid-row:2"><div class="step ok" id="q-W1"><b>Scan room QR</b><span>Opens <code>/r/[token]</code>, sets the room session</span></div></div>
+        <div class="cell" style="grid-column:3;grid-row:2"><div class="step gap" id="q-GATE"><b>"Do you have a Solea Squad membership?"</b><span>Asked once per stay on each device, before Home</span></div></div>
+
+        <div class="cell" style="grid-column:2;grid-row:3"><div class="step ok" id="q-W2"><b>Continue as web guest</b><span>Today's Home, same room session</span></div></div>
+        <div class="cell" style="grid-column:4;grid-row:3"><div class="step gap" id="q-A1"><b>Open the app</b><span>Deep link carries the room so the app lands in this stay</span></div></div>
+
+        <div class="cell" style="grid-column:2;grid-row:5"><div class="step gap" id="q-WIFI"><b>Hotel Wi-Fi check</b><span>API checks the guest Wi-Fi address. Off Wi-Fi: browse only; tapping a room service shows "Connect to Solea Wi-Fi"</span></div></div>
+        <div class="cell" style="grid-column:2;grid-row:7"><div class="step ok" id="q-W3"><b>Order, book, request</b><span>On hotel Wi-Fi: dining, pre-order, services, chat, court free hours. No points until they join</span></div></div>
+        <div class="cell" style="grid-column:2;grid-row:9"><div class="step gap" id="q-DAY"><b>Day-use court booking</b><span>No room needed, web or app. Name + phone, pay at court, same rates, no free hours. "Day use" pill on the board</span></div></div>
+        <div class="cell" style="grid-column:3;grid-row:5"><div class="step gap" id="q-BAN"><b>Sign-up banners on web</b><span>Join anytime; joining earns points for the whole stay so far</span></div></div>
+        <div class="cell" style="grid-column:4;grid-row:8"><div class="step gap" id="q-OFF"><b>Without a stay</b><span>Map, points, profile, and book stays at any Solea hotel through the booking engine backend. Room services need a room link</span></div></div>
+        <div class="cell" style="grid-column:4;grid-row:4"><div class="step gap" id="q-A2"><b>App not installed</b><span>Send to App Store or Play Store, then back to the room</span></div></div>
+
+        <div class="cell" style="grid-column:4;grid-row:5"><div class="step gap" id="q-A3"><b>Sign in or register</b><span>Register is the Solea Squad sign-up</span></div></div>
+        <div class="cell" style="grid-column:5;grid-row:5"><div class="step gap" id="q-S1"><b>Member account</b><span>Profile, consent, member number</span></div></div>
+
+        <div class="cell" style="grid-column:4;grid-row:6"><div class="step gap" id="q-A4"><b>Link member to this stay</b><span>The scanned room QR links the member to the stay, on hotel Wi-Fi only; no OPERA email match needed</span></div></div>
+
+        <div class="cell" style="grid-column:4;grid-row:7"><div class="step gap" id="q-A5"><b>Order, book, request in the app</b><span>Same services as web, same API, same hotel Wi-Fi rule</span></div></div>
+
+        <div class="cell" style="grid-column:6;grid-row:8"><div class="step ok" id="q-ST"><b>Staff fulfil</b><span>Kitchen board, Inbox, courts, Room Ops, as today</span></div></div>
+
+        <div class="cell" style="grid-column:5;grid-row:9"><div class="step gap" id="q-S2"><b>Earn points</b><span>Flat points per peso, rate set by Solea in admin. Zuroy awards cash, card and GCash orders; court bookings earn on Completed from the quote, minus free hours; anything charged to the room earns through the OPERA folio. Earn only in v1</span></div></div>
+        <div class="cell" style="grid-column:6;grid-row:9"><div class="step part" id="q-OP"><b>Hotel stay spend</b><span>Folio charges net of tax and service charge, nightly Report Scheduler export after night audit</span></div></div>
+
+        <div class="cell" style="grid-column:4;grid-row:10"><div class="step gap" id="q-A6"><b>See points in the app</b><span>Balance and history</span></div></div>
+        <div class="cell" style="grid-column:5;grid-row:10"><div class="step gap" id="q-S3"><b>Points ledger</b><span>Balance, earn history per stay</span></div></div>
+      </div>
+    </div>
+    <div class="facts">
+      <div class="fact">
+        <h3>Decided 28 Nov 2026</h3>
+        <ul>
+          <li>Web guests can join any time, prompted by banners; joining earns points for the whole current stay.</li>
+          <li>Earning is a flat number of points per peso, the same for dining, orders, bookings and stays.</li>
+          <li>Earn only in v1; redeeming comes later.</li>
+          <li>Stay points come from the full OPERA folio, through a Report Scheduler export Solea controls, awarded at check-out.</li>
+          <li>To avoid double points, zuroy does not award orders charged to the room; the folio covers them. Zuroy awards cash, card and GCash orders.</li>
+          <li>The peso-per-point rate is set by Solea in admin settings.</li>
+          <li>Rollout: Solea Mactan first, other properties one by one on the same account.</li>
+          <li>Stay booking: a new booking engine web app, linked from the hotel's main website; its backend serves stay booking in the mobile app too.</li>
+          <li>Booking engine is an ecosystem module in daloy, copied from tuloy, sharing the API, database and Squad accounts with the ported guest app.</li>
+          <li>OPERA sends a daily room allotment; the engine counts down its own sales. Rates and promos are set in the engine.</li>
+          <li>New reservations reach OPERA through the scripted OPERA bot.</li>
+          <li>Payment depends on the rate: flexible rates validate the card, non-refundable rates prepay.</li>
+          <li>Members get a member rate. Non-members see it with "join to unlock" and can always book the public rate.</li>
+          <li>The scanned room QR links a member to their stay.</li>
+          <li>The gate asks once per stay on each device.</li>
+          <li>One app and one Squad account across all Solea properties.</li>
+          <li>Off-stay, the mobile app offers map, stay booking, points and profile; room services need a room link.</li>
+          <li>Going public, the server stays on-prem. Room services need hotel guest Wi-Fi, checked by the API from the request address, so a saved QR used from home cannot order into the next guest's stay.</li>
+          <li>Wi-Fi only: in-room dining, pre-order, housekeeping and requests, chat (staff and AI), court free hours. Map, info, Squad and stay booking work anywhere.</li>
+          <li>Off Wi-Fi the guest can still browse; tapping a room service asks them to connect to Solea Wi-Fi. No vacant-room gate: a scan still counts as check-in.</li>
+          <li>A member can link a stay only on hotel Wi-Fi.</li>
+          <li>Court booking becomes optionally room-linked: day-use guests book on web or app with name and phone, pay at court, same rates and equipment, no free hours, first come first served, "Day use" pill on the board. Capped open bookings per phone; staff can cancel or mark no-show.</li>
+          <li>Stay points use folio total charges net of tax and service charge. The folio export runs nightly after night audit, so stay points land the next morning.</li>
+          <li>Zuroy-awarded points use the same basis: price net of the VAT and service charge percentages set in admin.</li>
+          <li>Allotment export covers 365 days ahead.</li>
+          <li>A departed guest within Wi-Fi range can still use room services: accepted, as in the intranet days.</li>
+          <li>Court points: awarded on Completed from the booking quote minus free hours; room-charged court bookings earn through the folio.</li>
+        </ul>
+      </div>
+      <div class="fact">
+        <h3>Moving to the ecosystem (28 Nov 2026)</h3>
+        <ul>
+          <li>The ecosystem lives in the daloy repo, built on daloy Core. zuroy is not rebuilt in place.</li>
+          <li>Build order: hospitality core plus the guest app port, then Solea cutover, then the booking engine, then Solea Squad, then the React Native app.</li>
+          <li>Until cutover, the current app gets bug fixes and small Solea asks only; new features are built in the ecosystem.</li>
+          <li>Cutover in one night on Solea's spare on-prem VM, rehearsed on a production copy first. The current app stays as the rollback and the OPERA agent is pointed at the new system.</li>
+          <li>All data moves, with full history. Staff keep their passwords; roles are mapped to daloy module roles by a reviewed script.</li>
+          <li>New room QR codes and reprinted cards, because the subdomains change. Still one fixed QR per room plus the Wi-Fi gate; staff can rotate one room's QR if it leaks.</li>
+          <li>Guests see only the hotel's brand.</li>
+        </ul>
+      </div>
+      <div class="fact">
+        <h3>Still open</h3>
+        <ul>
+          <li>Solea's starting peso-per-point number, before launch.</li>
+          <li>Folio export: exact Report Scheduler report and fields (nightly, net charges per stay).</li>
+          <li>Payment gateway: Solea finance to propose, likely their acquiring bank's; must support card validation and prepay.</li>
+          <li>Allotment export: exact OPERA report and fields for daily availability per room type, 365 days ahead.</li>
+          <li>Solea IT: guest Wi-Fi subnet, guest Wi-Fi reaching the new server directly (no hairpin), and the public port forward keeping the real visitor address.</li>
+          <li>Ecosystem: exact split of zuroy into modules, and which shared parts go into the hospitality core.</li>
+          <li>New subdomain names, needed before the QR reprint.</li>
+          <li>Product name for the ecosystem.</li>
+          <li>NestJS 11 to 12 upgrade of the ported code.</li>
+        </ul>
+      </div>
+      <div class="fact">
+        <h3>What the current app brings to the ecosystem</h3>
+        <ul>
+          <li>Room QR tokens and room sessions, reset at check-out.</li>
+          <li>The guest API that web uses for dining, services, courts and modules; the app can call it too.</li>
+          <li>Order and booking records with prices in PHP, the base for earning.</li>
+          <li>No guest identity, points or mobile app in the current app; the ecosystem builds them.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section class="panel off" id="arch" role="tabpanel" aria-labelledby="tab-arch">
+    <div class="intro">
+      <h2>Architecture: current app vs ecosystem</h2>
+      <p class="sub">Current app: zuroy today, one NestJS API and Next.js app per property. Ecosystem: every hotel module runs in one daloy API per hotel group, on three layers (daloy Core, the hospitality core, then the modules). The small square on each part shows where its code comes from; the numbers trace one stay, from booking to room QR.</p>
+      <div class="seg" role="group" aria-label="Diagram">
+        <button type="button" data-view="cur" aria-pressed="false">Current app</button>
+        <button type="button" data-view="eco" aria-pressed="true">Ecosystem</button>
+      </div>
+    </div>
+    <div class="eco-scroll" data-view="cur" hidden>
+<svg class="eco" viewBox="0 0 1120 1230" role="img" aria-label="Current app architecture diagram"><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahf" d="M0,0 L10,5 L0,10z"/></marker></defs>
+<text class="ttl" x="560" y="48">Current App (zuroy) · Architecture Diagram</text>
+<text class="ns" x="560" y="72">zuroy-web repo · one property per install · live at Solea</text>
+<use href="#i-guest" x="176.0" y="116.0" width="48" height="48"/>
+<text class="nl" x="200" y="180.0">Hotel guest</text>
+<text class="ns" x="200" y="195.0">scans the room QR</text>
+<use href="#i-staff" x="496.0" y="116.0" width="48" height="48"/>
+<text class="nl" x="520" y="180.0">Hotel staff</text>
+<text class="ns" x="520" y="195.0">staff login, app roles</text>
+<use href="#i-vendor" x="816.0" y="116.0" width="48" height="48"/>
+<text class="nl" x="840" y="180.0">Operator (us)</text>
+<text class="ns" x="840" y="195.0">builds + deploys</text>
+<use href="#i-web" x="176.0" y="276.0" width="48" height="48"/>
+<use href="#bdg" x="220.0" y="266.0" width="16" height="16" style="color:#1f8a70"/>
+<text class="nl" x="200" y="340.0">Guest web</text>
+<text class="ns" x="200" y="355.0">apps/web, Next.js</text>
+<use href="#i-dash" x="496.0" y="276.0" width="48" height="48"/>
+<use href="#bdg" x="540.0" y="266.0" width="16" height="16" style="color:#1f8a70"/>
+<text class="nl" x="520" y="340.0">Admin web</text>
+<text class="ns" x="520" y="355.0">apps/web, Next.js</text>
+<use href="#i-console" x="816.0" y="276.0" width="48" height="48"/>
+<use href="#bdg" x="860.0" y="266.0" width="16" height="16" style="color:#1f8a70"/>
+<text class="nl" x="840" y="340.0">Deploy script</text>
+<text class="ns" x="840" y="355.0">Docker images</text>
+<path class="ed" d="M200,206 V270" marker-end="url(#ah2)"/>
+<text class="el" x="200" y="242">scan</text>
+<path class="ed" d="M520,206 V270" marker-end="url(#ah2)"/>
+<path class="ed" d="M840,206 V270" marker-end="url(#ah2)"/>
+<use href="#i-caddy" x="496.0" y="406.0" width="48" height="48"/>
+<text class="nl" x="520" y="470.0">Caddy</text>
+<text class="ns" x="520" y="485.0">TLS, serves media</text>
+<path class="ed" d="M200,362 V430 H490" marker-end="url(#ah2)"/>
+<path class="ed" d="M520,362 V402" marker-end="url(#ah2)"/>
+<path class="ed" d="M840,362 V430 H550" marker-end="url(#ah2)"/>
+<path class="ed" d="M520,492 V518" marker-end="url(#ah2)"/>
+<rect class="api" x="60" y="520" width="760" height="300" rx="8"/>
+<text class="bt" x="76" y="546">apps/api · NestJS 11 · single property</text>
+<text class="lt" x="76" y="570">FEATURES</text>
+<rect class="tile" x="76" y="578" width="84" height="100" rx="6"/>
+<use href="#i-dish" x="104" y="590" width="28" height="28"/>
+<text class="tl" x="118" y="638">Dining +</text>
+<text class="tl" x="118" y="652">kitchen</text>
+<rect class="tile" x="168" y="578" width="84" height="100" rx="6"/>
+<use href="#i-desk" x="196" y="590" width="28" height="28"/>
+<text class="tl" x="210" y="638">Requests</text>
+<rect class="tile" x="260" y="578" width="84" height="100" rx="6"/>
+<use href="#i-court" x="288" y="590" width="28" height="28"/>
+<text class="tl" x="302" y="638">Courts</text>
+<rect class="tile" x="352" y="578" width="84" height="100" rx="6"/>
+<use href="#i-glass" x="380" y="590" width="28" height="28"/>
+<text class="tl" x="394" y="638">Restaurants</text>
+<rect class="tile" x="444" y="578" width="84" height="100" rx="6"/>
+<use href="#i-star" x="472" y="590" width="28" height="28"/>
+<text class="tl" x="486" y="638">Guest</text>
+<text class="tl" x="486" y="652">modules</text>
+<rect class="tile" x="536" y="578" width="84" height="100" rx="6"/>
+<use href="#i-hotel" x="564" y="590" width="28" height="28"/>
+<text class="tl" x="578" y="638">Room Ops</text>
+<rect class="tile" x="628" y="578" width="84" height="100" rx="6"/>
+<use href="#i-chat" x="656" y="590" width="28" height="28"/>
+<text class="tl" x="670" y="638">Chat + AI</text>
+<rect class="tile" x="720" y="578" width="84" height="100" rx="6"/>
+<use href="#i-dash" x="748" y="590" width="28" height="28"/>
+<text class="tl" x="762" y="638">Analytics</text>
+<rect class="hc" x="76" y="692" width="728" height="112" rx="8"/>
+<text class="bt" x="90" y="714">Shared inside the app</text>
+<rect class="chip" x="86" y="726" width="150" height="26" rx="13"/><text class="ct" x="161.0" y="743">Room QR + sessions</text>
+<rect class="chip" x="244" y="726" width="116" height="26" rx="13"/><text class="ct" x="302.0" y="743">OPERA import</text>
+<rect class="chip" x="368" y="726" width="110" height="26" rx="13"/><text class="ct" x="423.0" y="743">Auth + roles</text>
+<rect class="chip" x="486" y="726" width="112" height="26" rx="13"/><text class="ct" x="542.0" y="743">Feature flags</text>
+<rect class="chip" x="606" y="726" width="124" height="26" rx="13"/><text class="ct" x="668.0" y="743">Announcements</text>
+<rect class="chip" x="86" y="762" width="140" height="26" rx="13"/><text class="ct" x="156.0" y="779">Live updates (SSE)</text>
+<rect class="chip" x="234" y="762" width="140" height="26" rx="13"/><text class="ct" x="304.0" y="779">Property settings</text>
+<rect class="chip" x="382" y="762" width="128" height="26" rx="13"/><text class="ct" x="446.0" y="779">Knowledge base</text>
+<rect class="chip" x="518" y="762" width="112" height="26" rx="13"/><text class="ct" x="574.0" y="779">Orders + tray</text>
+<use href="#i-db" x="276.0" y="896.0" width="48" height="48"/>
+<text class="nl" x="300" y="960.0">Postgres</text>
+<text class="ns" x="300" y="975.0">Prisma, one database per install</text>
+<path class="ed" d="M300,820 V890" marker-end="url(#ah2)"/>
+<text class="el" x="300" y="859">Prisma</text>
+<rect class="grp" x="470" y="885" width="590" height="150" rx="4"/>
+<text class="lt" x="486" y="906">OUTSIDE SERVICES</text>
+<use href="#i-ai" x="556.0" y="921.0" width="48" height="48"/>
+<text class="nl" x="580" y="985.0">OpenAI</text>
+<text class="ns" x="580" y="1000.0">chatbot, intent check</text>
+<use href="#i-bell" x="741.0" y="921.0" width="48" height="48"/>
+<text class="nl" x="765" y="985.0">Slack</text>
+<text class="ns" x="765" y="1000.0">operator alerts</text>
+<use href="#i-chat" x="926.0" y="921.0" width="48" height="48"/>
+<text class="nl" x="950" y="985.0">Messenger</text>
+<text class="ns" x="950" y="1000.0">optional, off</text>
+<path class="ed" d="M640,820 V883" marker-end="url(#ah2)"/>
+<text class="el" x="640" y="856">calls</text>
+<use href="#i-hotel" x="956.0" y="456.0" width="48" height="48"/>
+<text class="nl" x="980" y="520.0">OPERA PMS</text>
+<text class="ns" x="980" y="535.0">source of truth</text>
+<use href="#i-xml" x="956.0" y="596.0" width="48" height="48"/>
+<text class="nl" x="980" y="660.0">Report Scheduler</text>
+<text class="ns" x="980" y="675.0">XML exports</text>
+<use href="#i-sync" x="956.0" y="736.0" width="48" height="48"/>
+<use href="#bdg" x="1000.0" y="726.0" width="16" height="16" style="color:#1f8a70"/>
+<text class="nl" x="980" y="800.0">OPERA sync agent</text>
+<text class="ns" x="980" y="815.0">hotel VM, hourly</text>
+<path class="ed" d="M980,542 V592" marker-end="url(#ah2)"/>
+<path class="ed" d="M980,682 V732" marker-end="url(#ah2)"/>
+<path class="ed" d="M954,760 H822" marker-end="url(#ah2)"/>
+<text class="el" x="888" y="764">upload</text>
+<rect class="grp" x="60" y="1000" width="380" height="64" rx="4"/>
+<text class="nt" x="76" y="1026">Runs on Solea's on-prem VM (intranet)</text>
+<text class="nt" x="76" y="1046">and on a DigitalOcean droplet.</text>
+<rect class="grp" x="60" y="1090" width="1000" height="96" rx="4"/>
+<use href="#bdg" x="84" y="1108" width="16" height="16" style="color:#1f8a70"/><text class="lg" x="108" y="1121">Current app code (zuroy-web)</text>
+<text class="lg" x="84" y="1150">Not in the current app: guest accounts, Squad points, stay booking, payments, writing to OPERA, more than one property.</text>
+<text class="lg" x="84" y="1172">In the ecosystem, features become daloy modules and the shared parts move into the hospitality core.</text>
+<text class="ft" x="60" y="1216">Updated 28 Nov 2026</text>
+<text class="ft" x="1060" y="1216" text-anchor="end">zuroy-web develop d251b910</text>
+</svg>
+    </div>
+    <div class="eco-scroll" data-view="eco">
+<svg class="eco" viewBox="0 0 1120 1360" role="img" aria-label="Hospitality ecosystem architecture diagram">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahf" d="M0,0 L10,5 L0,10z"/></marker>
+<symbol id="bdg" viewBox="0 0 20 20"><rect width="9" height="9" fill="#9aa0a6"/><rect x="11" width="9" height="9" fill="#3c4043"/><rect y="11" width="9" height="9" fill="#dadce0"/><rect x="11" y="11" width="9" height="9" fill="currentColor"/></symbol>
+<symbol id="i-guest" viewBox="0 0 48 48"><circle cx="24" cy="14" r="9" fill="#3b7ddd"/><path d="M6 45a18 15 0 0 1 36 0z" fill="#3b7ddd"/><rect x="32" y="26" width="14" height="14" rx="2" fill="#fff" stroke="#1b2420" stroke-width="2"/><rect x="35" y="29" width="4" height="4" fill="#1b2420"/><rect x="40" y="34" width="3" height="3" fill="#1b2420"/></symbol>
+<symbol id="i-member" viewBox="0 0 48 48"><rect x="13" y="3" width="22" height="42" rx="5" fill="#1f8a70"/><rect x="16" y="9" width="16" height="28" rx="1" fill="#fff"/><path d="M24 14l2.6 5.4 5.9.8-4.3 4.1 1 5.8L24 27.3l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="#f2b134"/></symbol>
+<symbol id="i-booker" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="none" stroke="#2f6fd6" stroke-width="3.5"/><ellipse cx="24" cy="24" rx="8" ry="19" fill="none" stroke="#2f6fd6" stroke-width="3"/><path d="M6 18h36M6 30h36" stroke="#2f6fd6" stroke-width="3"/></symbol>
+<symbol id="i-staff" viewBox="0 0 48 48"><circle cx="16" cy="15" r="7" fill="#7b4bd1"/><path d="M2 42a14 12 0 0 1 28 0z" fill="#7b4bd1"/><circle cx="33" cy="13" r="7" fill="#a98be6"/><path d="M20 40a14 12 0 0 1 27 0z" fill="#a98be6"/></symbol>
+<symbol id="i-vendor" viewBox="0 0 48 48"><path d="M24 3l17 6v13c0 11-7 19-17 23C14 41 7 33 7 22V9z" fill="#c8342b"/><path d="M16 24l6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-web" viewBox="0 0 48 48"><rect x="3" y="7" width="42" height="34" rx="3" fill="#fff" stroke="#3c4043" stroke-width="3"/><path d="M3 10a3 3 0 0 1 3-3h36a3 3 0 0 1 3 3v5H3z" fill="#3c4043"/><circle cx="24" cy="29" r="8" fill="none" stroke="#1f8a70" stroke-width="3"/><path d="M13 37h22" stroke="#1f8a70" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-app" viewBox="0 0 48 48"><rect x="12" y="2" width="24" height="44" rx="5" fill="#3c4043"/><rect x="15" y="8" width="18" height="30" fill="#fff"/><g fill="#d23b3b"><rect x="17" y="11" width="6" height="6" rx="1"/><rect x="25" y="11" width="6" height="6" rx="1"/><rect x="17" y="19" width="6" height="6" rx="1"/><rect x="25" y="19" width="6" height="6" rx="1"/></g><circle cx="24" cy="42" r="2" fill="#fff"/></symbol>
+<symbol id="i-cal" viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="36" rx="4" fill="#fff" stroke="#2f6fd6" stroke-width="3"/><path d="M4 12a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v6H4z" fill="#2f6fd6"/><path d="M14 4v8M34 4v8" stroke="#1b4fa8" stroke-width="3.5" stroke-linecap="round"/><path d="M16 30l6 6 11-12" fill="none" stroke="#2f6fd6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-dash" viewBox="0 0 48 48"><rect x="3" y="7" width="42" height="34" rx="3" fill="#fff" stroke="#3c4043" stroke-width="3"/><path d="M3 10a3 3 0 0 1 3-3h36a3 3 0 0 1 3 3v5H3z" fill="#3c4043"/><rect x="3" y="15" width="10" height="26" fill="#7b4bd1"/><rect x="18" y="29" width="5" height="8" fill="#a98be6"/><rect x="26" y="23" width="5" height="14" fill="#7b4bd1"/><rect x="34" y="19" width="5" height="18" fill="#a98be6"/></symbol>
+<symbol id="i-console" viewBox="0 0 48 48"><rect x="3" y="7" width="42" height="34" rx="3" fill="#fff" stroke="#3c4043" stroke-width="3"/><path d="M3 10a3 3 0 0 1 3-3h36a3 3 0 0 1 3 3v5H3z" fill="#3c4043"/><circle cx="18" cy="28" r="6" fill="none" stroke="#7b4bd1" stroke-width="3.5"/><path d="M23 28h15M34 28v5M30 28v4" stroke="#7b4bd1" stroke-width="3.5" stroke-linecap="round"/></symbol>
+<symbol id="i-caddy" viewBox="0 0 48 48"><path d="M24 3l18 6v13c0 11-8 19-18 23C14 41 6 33 6 22V9z" fill="#2f8a57"/><rect x="16" y="22" width="16" height="12" rx="2" fill="#fff"/><path d="M19 22v-4a5 5 0 0 1 10 0v4" fill="none" stroke="#fff" stroke-width="3"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 48 48"><path d="M4 18a29 29 0 0 1 40 0M10 25a20 20 0 0 1 28 0M16 32a11 11 0 0 1 16 0" fill="none" stroke="#3b7ddd" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="39" r="4" fill="#3b7ddd"/></symbol>
+<symbol id="i-db" viewBox="0 0 48 48"><path d="M7 10v28c0 4 8 7 17 7s17-3 17-7V10" fill="#3a64a8"/><ellipse cx="24" cy="10" rx="17" ry="7" fill="#6f95d6"/><path d="M7 20c0 4 8 7 17 7s17-3 17-7M7 29c0 4 8 7 17 7s17-3 17-7" fill="none" stroke="#c9d8f2" stroke-width="2"/></symbol>
+<symbol id="i-hotel" viewBox="0 0 48 48"><rect x="8" y="6" width="32" height="39" fill="#6b7280"/><rect x="4" y="43" width="40" height="3" fill="#3c4043"/><g fill="#f3f4f6"><rect x="13" y="11" width="6" height="5"/><rect x="21" y="11" width="6" height="5"/><rect x="29" y="11" width="6" height="5"/><rect x="13" y="20" width="6" height="5"/><rect x="21" y="20" width="6" height="5"/><rect x="29" y="20" width="6" height="5"/><rect x="13" y="29" width="6" height="5"/><rect x="29" y="29" width="6" height="5"/></g><rect x="20" y="33" width="8" height="10" fill="#e0a100"/></symbol>
+<symbol id="i-xml" viewBox="0 0 48 48"><path d="M10 3h20l10 10v32H10z" fill="#fff" stroke="#3c4043" stroke-width="3" stroke-linejoin="round"/><path d="M30 3v10h10" fill="none" stroke="#3c4043" stroke-width="3" stroke-linejoin="round"/><path d="M20 24l-5 5 5 5M30 24l5 5-5 5M27 22l-4 14" fill="none" stroke="#e08a1e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-sync" viewBox="0 0 48 48"><path d="M40 20A16 16 0 0 0 11 14M8 28a16 16 0 0 0 29 6" fill="none" stroke="#e08a1e" stroke-width="4.5" stroke-linecap="round"/><path d="M11 5v10h10M37 43V33H27" fill="none" stroke="#e08a1e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-bot" viewBox="0 0 48 48"><path d="M24 4v7" stroke="#3c4043" stroke-width="3"/><circle cx="24" cy="4" r="3" fill="#d23b3b"/><rect x="7" y="11" width="34" height="28" rx="7" fill="#d23b3b"/><circle cx="17" cy="23" r="4.5" fill="#fff"/><circle cx="31" cy="23" r="4.5" fill="#fff"/><rect x="16" y="31" width="16" height="3" rx="1.5" fill="#fff"/><rect x="2" y="20" width="5" height="10" rx="2" fill="#3c4043"/><rect x="41" y="20" width="5" height="10" rx="2" fill="#3c4043"/></symbol>
+<symbol id="i-ai" viewBox="0 0 48 48"><path d="M6 8h36v24H20l-9 8v-8H6z" fill="#3c4043"/><path d="M24 12l2.4 5.6L32 20l-5.6 2.4L24 28l-2.4-5.6L16 20l5.6-2.4z" fill="#f2b134"/></symbol>
+<symbol id="i-bell" viewBox="0 0 48 48"><path d="M24 5a13 13 0 0 1 13 13v10l5 7H6l5-7V18A13 13 0 0 1 24 5z" fill="#e0a100"/><circle cx="24" cy="41" r="4" fill="#3c4043"/></symbol>
+<symbol id="i-card" viewBox="0 0 48 48"><rect x="3" y="10" width="42" height="28" rx="4" fill="#2f6fd6"/><rect x="3" y="16" width="42" height="6" fill="#1b2420"/><rect x="9" y="28" width="14" height="4" rx="1" fill="#c9d8f2"/></symbol>
+<symbol id="i-chat" viewBox="0 0 48 48"><path d="M24 5C12 5 4 13 4 23c0 5 2 10 6 13l-2 8 9-4c2 1 5 1 7 1 12 0 20-8 20-18S36 5 24 5z" fill="#3b7ddd"/><path d="M12 27l8-8 5 5 9-6-8 8-5-5z" fill="#fff"/></symbol>
+<symbol id="i-dish" viewBox="0 0 48 48"><path d="M5 34h38" stroke="#1f8a70" stroke-width="4" stroke-linecap="round"/><path d="M8 32a16 16 0 0 1 32 0z" fill="#1f8a70"/><circle cx="24" cy="13" r="3" fill="#1f8a70"/></symbol>
+<symbol id="i-court" viewBox="0 0 48 48"><ellipse cx="19" cy="18" rx="12" ry="14" fill="none" stroke="#1f8a70" stroke-width="4"/><path d="M27 29l12 13" stroke="#1f8a70" stroke-width="5" stroke-linecap="round"/><circle cx="38" cy="12" r="5" fill="#e0a100"/></symbol>
+<symbol id="i-star" viewBox="0 0 48 48"><path d="M24 4l6 12.6 13.6 1.9-9.9 9.6 2.4 13.6L24 35.3l-12.1 6.4 2.4-13.6-9.9-9.6L18 16.6z" fill="#d23b3b"/></symbol>
+<symbol id="i-desk" viewBox="0 0 48 48"><path d="M24 12a16 16 0 0 1 16 16H8a16 16 0 0 1 16-16z" fill="#d23b3b"/><rect x="4" y="30" width="40" height="5" rx="2" fill="#3c4043"/><rect x="21" y="6" width="6" height="5" rx="1" fill="#3c4043"/></symbol>
+<symbol id="i-pos" viewBox="0 0 48 48"><rect x="6" y="22" width="36" height="22" rx="3" fill="#3c4043"/><rect x="12" y="6" width="24" height="14" rx="2" fill="#d23b3b"/><g fill="#fff"><rect x="11" y="27" width="6" height="4"/><rect x="21" y="27" width="6" height="4"/><rect x="31" y="27" width="6" height="4"/><rect x="11" y="35" width="6" height="4"/><rect x="21" y="35" width="6" height="4"/><rect x="31" y="35" width="6" height="4"/></g></symbol>
+<symbol id="i-net" viewBox="0 0 48 48"><path d="M24 24L9 10M24 24l15-14M24 24L9 38M24 24l15 14" stroke="#3c4043" stroke-width="3"/><circle cx="24" cy="24" r="7" fill="#d23b3b"/><g fill="#3c4043"><circle cx="9" cy="10" r="5"/><circle cx="39" cy="10" r="5"/><circle cx="9" cy="38" r="5"/><circle cx="39" cy="38" r="5"/></g></symbol>
+<symbol id="i-glass" viewBox="0 0 48 48"><path d="M12 5h24l-2 14a10 10 0 0 1-20 0z" fill="#e0a100"/><path d="M24 29v12M15 43h18" stroke="#3c4043" stroke-width="3.5" stroke-linecap="round"/></symbol>
+<symbol id="i-id" viewBox="0 0 48 48"><rect x="4" y="9" width="40" height="30" rx="4" fill="#7b4bd1"/><circle cx="16" cy="22" r="5" fill="#fff"/><path d="M8 34a8 7 0 0 1 16 0z" fill="#fff"/><path d="M28 19h11M28 25h11M28 31h7" stroke="#fff" stroke-width="3" stroke-linecap="round"/></symbol>
+</defs>
+<text class="ttl" x="560" y="48">Hospitality Ecosystem · Architecture Diagram</text>
+<text class="ns" x="560" y="72">daloy repo · one deployment per hotel group · Solea first</text>
+<use href="#i-guest" x="116.0" y="116.0" width="48" height="48"/>
+<text class="nl" x="140" y="180.0">Hotel guest</text>
+<text class="ns" x="140" y="195.0">scans the room QR</text>
+<text class="stp" x="102.0" y="120.0">5</text>
+<use href="#i-member" x="306.0" y="116.0" width="48" height="48"/>
+<text class="nl" x="330" y="180.0">Squad member</text>
+<text class="ns" x="330" y="195.0">has the app</text>
+<use href="#i-booker" x="496.0" y="116.0" width="48" height="48"/>
+<text class="nl" x="520" y="180.0">Booker</text>
+<text class="ns" x="520" y="195.0">from the hotel website</text>
+<use href="#i-staff" x="696.0" y="116.0" width="48" height="48"/>
+<text class="nl" x="720" y="180.0">Hotel staff</text>
+<text class="ns" x="720" y="195.0">one login, shared RBAC</text>
+<use href="#i-vendor" x="936.0" y="116.0" width="48" height="48"/>
+<text class="nl" x="960" y="180.0">Vendor (us)</text>
+<text class="ns" x="960" y="195.0">licenses each deployment</text>
+<use href="#i-web" x="116.0" y="276.0" width="48" height="48"/>
+<use href="#bdg" x="160.0" y="266.0" width="16" height="16" style="color:#1f8a70"/>
+<text class="nl" x="140" y="340.0">Guest web</text>
+<text class="ns" x="140" y="355.0">ported from zuroy</text>
+<use href="#i-app" x="306.0" y="276.0" width="48" height="48"/>
+<use href="#bdg" x="350.0" y="266.0" width="16" height="16" style="color:#d23b3b"/>
+<text class="nl" x="330" y="340.0">Member app</text>
+<text class="ns" x="330" y="355.0">React Native</text>
+<use href="#i-cal" x="496.0" y="276.0" width="48" height="48"/>
+<use href="#bdg" x="540.0" y="266.0" width="16" height="16" style="color:#2f6fd6"/>
+<text class="nl" x="520" y="340.0">Booking web</text>
+<text class="ns" x="520" y="355.0">from tuloy</text>
+<text class="stp" x="482.0" y="280.0">1</text>
+<use href="#i-dash" x="696.0" y="276.0" width="48" height="48"/>
+<use href="#bdg" x="740.0" y="266.0" width="16" height="16" style="color:#7b4bd1"/>
+<text class="nl" x="720" y="340.0">Staff web</text>
+<text class="ns" x="720" y="355.0">daloy shell + modules</text>
+<use href="#i-console" x="936.0" y="276.0" width="48" height="48"/>
+<use href="#bdg" x="980.0" y="266.0" width="16" height="16" style="color:#7b4bd1"/>
+<text class="nl" x="960" y="340.0">Superadmin console</text>
+<text class="ns" x="960" y="355.0">licenses, module keys</text>
+<path class="ed" d="M140,206 V270" marker-end="url(#ah)"/>
+<text class="el" x="140" y="242">scan</text>
+<path class="ed" d="M330,206 V270" marker-end="url(#ah)"/>
+<text class="el" x="330" y="242">open</text>
+<path class="ed" d="M520,206 V270" marker-end="url(#ah)"/>
+<text class="el" x="520" y="242">Book now</text>
+<path class="ed" d="M720,206 V270" marker-end="url(#ah)"/>
+<path class="ed" d="M960,206 V270" marker-end="url(#ah)"/>
+<use href="#i-wifi" x="116.0" y="406.0" width="48" height="48"/>
+<text class="nl" x="140" y="470.0">Hotel guest Wi-Fi</text>
+<text class="ns" x="140" y="485.0">room services only</text>
+<use href="#i-caddy" x="406.0" y="406.0" width="48" height="48"/>
+<text class="nl" x="430" y="470.0">Caddy</text>
+<text class="ns" x="430" y="485.0">TLS, real visitor IP</text>
+<path class="ed" d="M140,362 V400" marker-end="url(#ah)"/>
+<path class="ed" d="M168,430 H400" marker-end="url(#ah)"/>
+<text class="el" x="284" y="434">room services</text>
+<path class="ed" d="M330,362 V385 H418 V402" marker-end="url(#ah)"/>
+<path class="ed" d="M520,362 V385 H442 V402" marker-end="url(#ah)"/>
+<path class="ed" d="M720,362 V430 H460" marker-end="url(#ah)"/>
+<path class="ed" d="M960,362 V392 H780 V518" marker-end="url(#ah)"/>
+<text class="el" x="870" y="396">instance API key</text>
+<path class="ed" d="M430,492 V518" marker-end="url(#ah)"/>
+<rect class="api" x="60" y="520" width="760" height="400" rx="8"/>
+<text class="bt" x="76" y="546">daloy API · NestJS · one per hotel group</text>
+<text class="lt" x="176" y="570">HOTEL MODULES</text>
+<rect class="tile" x="176" y="578" width="72" height="100" rx="6"/>
+<use href="#i-dish" x="198" y="590" width="28" height="28"/>
+<use href="#bdg" x="232" y="582" width="12" height="12" style="color:#1f8a70"/>
+<text class="tl" x="212" y="638">Guest</text>
+<text class="tl" x="212" y="652">services</text>
+<rect class="tile" x="254" y="578" width="72" height="100" rx="6"/>
+<use href="#i-court" x="276" y="590" width="28" height="28"/>
+<use href="#bdg" x="310" y="582" width="12" height="12" style="color:#1f8a70"/>
+<text class="tl" x="290" y="638">Courts</text>
+<rect class="tile" x="332" y="578" width="72" height="100" rx="6"/>
+<use href="#i-cal" x="354" y="590" width="28" height="28"/>
+<use href="#bdg" x="388" y="582" width="12" height="12" style="color:#2f6fd6"/>
+<text class="tl" x="368" y="638">Booking</text>
+<text class="tl" x="368" y="652">engine</text>
+<rect class="tile" x="410" y="578" width="72" height="100" rx="6"/>
+<use href="#i-star" x="432" y="590" width="28" height="28"/>
+<use href="#bdg" x="466" y="582" width="12" height="12" style="color:#d23b3b"/>
+<text class="tl" x="446" y="638">Squad</text>
+<text class="tl" x="446" y="652">points</text>
+<rect class="tile" x="488" y="578" width="72" height="100" rx="6"/>
+<use href="#i-desk" x="510" y="590" width="28" height="28"/>
+<use href="#bdg" x="544" y="582" width="12" height="12" style="color:#d23b3b"/>
+<text class="tl" x="524" y="638">Front</text>
+<text class="tl" x="524" y="652">office</text>
+<rect class="tile" x="566" y="578" width="72" height="100" rx="6"/>
+<use href="#i-pos" x="588" y="590" width="28" height="28"/>
+<use href="#bdg" x="622" y="582" width="12" height="12" style="color:#d23b3b"/>
+<text class="tl" x="602" y="638">POS</text>
+<rect class="tile" x="644" y="578" width="72" height="100" rx="6"/>
+<use href="#i-net" x="666" y="590" width="28" height="28"/>
+<use href="#bdg" x="700" y="582" width="12" height="12" style="color:#d23b3b"/>
+<text class="tl" x="680" y="638">Channel</text>
+<text class="tl" x="680" y="652">manager</text>
+<rect class="tile" x="722" y="578" width="72" height="100" rx="6"/>
+<use href="#i-glass" x="744" y="590" width="28" height="28"/>
+<use href="#bdg" x="778" y="582" width="12" height="12" style="color:#e0a100"/>
+<text class="tl" x="758" y="638">Banquet</text>
+<rect class="tile" x="76" y="578" width="88" height="226" rx="6"/>
+<use href="#i-id" x="102" y="640" width="36" height="36"/>
+<use href="#bdg" x="144" y="582" width="12" height="12" style="color:#7b4bd1"/>
+<text class="tl" x="120" y="696">HRIS</text><text class="ts" x="120" y="712">on Core only,</text><text class="ts" x="120" y="726">sold to non-hotels</text>
+<rect class="hc" x="176" y="692" width="628" height="112" rx="8"/>
+<text class="bt" x="190" y="714">Hospitality core (PMS)</text>
+<rect class="chip" x="186" y="726" width="134" height="26" rx="13"/><text class="ct" x="253.0" y="743">Properties + rooms</text>
+<rect class="chip" x="328" y="726" width="62" height="26" rx="13"/><text class="ct" x="359.0" y="743">Stays</text>
+<rect class="chip" x="398" y="726" width="128" height="26" rx="13"/><text class="ct" x="462.0" y="743">Inventory + rates</text>
+<rect class="chip" x="534" y="726" width="176" height="26" rx="13"/><text class="ct" x="622.0" y="743">Guests = Squad members</text>
+<rect class="chip" x="186" y="762" width="152" height="26" rx="13"/><text class="ct" x="262.0" y="779">Room QR + Wi-Fi gate</text>
+<rect class="chip" x="346" y="762" width="112" height="26" rx="13"/><text class="ct" x="402.0" y="779">OPERA adapter</text>
+<rect class="chip" x="466" y="762" width="260" height="26" rx="13"/><text class="ct" x="596.0" y="779">Shared: orders, payments, chat, visits</text>
+<rect class="core" x="76" y="818" width="728" height="88" rx="8"/>
+<text class="bt" x="90" y="840">daloy Core</text>
+<rect class="chip cc" x="90" y="856" width="86" height="26" rx="13"/><text class="ct" x="133.0" y="873">Licensing</text>
+<rect class="chip cc" x="184" y="856" width="150" height="26" rx="13"/><text class="ct" x="259.0" y="873">Module roles (RBAC)</text>
+<rect class="chip cc" x="342" y="856" width="150" height="26" rx="13"/><text class="ct" x="417.0" y="873">Every user is staff</text>
+<rect class="chip cc" x="500" y="856" width="124" height="26" rx="13"/><text class="ct" x="562.0" y="873">Superadmin link</text>
+<rect class="chip cc" x="632" y="856" width="60" height="26" rx="13"/><text class="ct" x="662.0" y="873">Shell</text>
+<use href="#i-db" x="276.0" y="986.0" width="48" height="48"/>
+<text class="nl" x="300" y="1050.0">Postgres</text>
+<text class="ns" x="300" y="1065.0">one database per deployment</text>
+<path class="ed" d="M300,920 V980" marker-end="url(#ah)"/>
+<text class="el" x="300" y="954">Prisma</text>
+<rect class="grp" x="470" y="975" width="590" height="150" rx="4"/>
+<text class="lt" x="486" y="996">OUTSIDE SERVICES</text>
+<use href="#i-ai" x="536.0" y="1011.0" width="48" height="48"/>
+<text class="nl" x="560" y="1075.0">OpenAI</text>
+<text class="ns" x="560" y="1090.0">chatbot, intent check</text>
+<use href="#i-bell" x="681.0" y="1011.0" width="48" height="48"/>
+<text class="nl" x="705" y="1075.0">Slack</text>
+<text class="ns" x="705" y="1090.0">operator alerts</text>
+<use href="#i-card" x="826.0" y="1011.0" width="48" height="48"/>
+<use href="#bdg" x="870.0" y="1001.0" width="16" height="16" style="color:#d23b3b"/>
+<text class="nl" x="850" y="1075.0">Payment gateway</text>
+<text class="ns" x="850" y="1090.0">not chosen yet</text>
+<use href="#i-chat" x="966.0" y="1011.0" width="48" height="48"/>
+<text class="nl" x="990" y="1075.0">Messenger</text>
+<text class="ns" x="990" y="1090.0">optional, off</text>
+<path class="ed" d="M640,920 V973" marker-end="url(#ah)"/>
+<text class="el" x="640" y="952">calls</text>
+<use href="#i-hotel" x="956.0" y="456.0" width="48" height="48"/>
+<text class="nl" x="980" y="520.0">OPERA PMS</text>
+<text class="ns" x="980" y="535.0">source of truth where present</text>
+<use href="#i-xml" x="956.0" y="596.0" width="48" height="48"/>
+<text class="nl" x="980" y="660.0">Report Scheduler</text>
+<text class="ns" x="980" y="675.0">XML exports</text>
+<text class="stp" x="942.0" y="600.0">3</text>
+<use href="#i-sync" x="956.0" y="736.0" width="48" height="48"/>
+<use href="#bdg" x="1000.0" y="726.0" width="16" height="16" style="color:#1f8a70"/>
+<text class="nl" x="980" y="800.0">OPERA sync agent</text>
+<text class="ns" x="980" y="815.0">hotel VM, hourly</text>
+<text class="stp" x="942.0" y="740.0">4</text>
+<use href="#i-bot" x="956.0" y="856.0" width="48" height="48"/>
+<use href="#bdg" x="1000.0" y="846.0" width="16" height="16" style="color:#d23b3b"/>
+<text class="nl" x="980" y="920.0">OPERA write bot</text>
+<text class="ns" x="980" y="935.0">types reservations in</text>
+<text class="stp" x="942.0" y="860.0">2</text>
+<path class="ed" d="M980,542 V592" marker-end="url(#ah)"/>
+<path class="ed" d="M980,682 V732" marker-end="url(#ah)"/>
+<path class="ed" d="M954,760 H822" marker-end="url(#ah)"/>
+<text class="el" x="888" y="764">upload</text>
+<path class="ed" d="M822,880 H952" marker-end="url(#ah)"/>
+<text class="el" x="888" y="884">new bookings</text>
+<path class="ed" d="M1006,880 H1084 V480 H1008" marker-end="url(#ah)"/>
+<text class="el" x="1084" y="684">types in</text>
+<rect class="grp" x="60" y="1090" width="380" height="64" rx="4"/>
+<text class="nt" x="76" y="1116">Each hotel group gets its own deployment:</text>
+<text class="nt" x="76" y="1136">on-prem (Solea VM) or a dedicated cloud server.</text>
+<rect class="grp" x="60" y="1180" width="1000" height="132" rx="4"/>
+<use href="#bdg" x="84" y="1198" width="16" height="16" style="color:#1f8a70"/><text class="lg" x="108" y="1211">Ported from zuroy</text>
+<use href="#bdg" x="274" y="1198" width="16" height="16" style="color:#2f6fd6"/><text class="lg" x="298" y="1211">Copied from tuloy</text>
+<use href="#bdg" x="464" y="1198" width="16" height="16" style="color:#7b4bd1"/><text class="lg" x="488" y="1211">Already in daloy</text>
+<use href="#bdg" x="654" y="1198" width="16" height="16" style="color:#d23b3b"/><text class="lg" x="678" y="1211">To build</text>
+<use href="#bdg" x="844" y="1198" width="16" height="16" style="color:#e0a100"/><text class="lg" x="868" y="1211">Later</text>
+<text class="lg" x="84" y="1246">1  Booker reserves on the booking web</text>
+<text class="lg" x="564" y="1246">2  Bot types the reservation into OPERA</text>
+<text class="lg" x="84" y="1268">3  OPERA exports report XML</text>
+<text class="lg" x="564" y="1268">4  Agent uploads it to the hospitality core</text>
+<text class="lg" x="84" y="1290">5  Guest scans room QR; room services need hotel Wi-Fi</text>
+<text class="ft" x="60" y="1342">Updated 28 Nov 2026</text>
+<text class="ft" x="1060" y="1342" text-anchor="end">daloy/_bmad-output/forge/hospitality-ecosystem/forged-idea.md</text>
+</svg>
+    </div>
+    <p class="note">Still open: the exact split of zuroy into modules, new subdomain names, the product name, and the NestJS 11 to 12 upgrade. Solea still has to confirm the points rate, the payment gateway, the OPERA reports, and network checks on the new VM.</p>
+  </section>
+</div>
+<script>
+document.querySelectorAll('.seg button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('.seg button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+    document.querySelectorAll('.eco-scroll').forEach(function (d) { d.hidden = d.dataset.view !== b.dataset.view; });
+  });
+});
+</script>
+
+<script>
+(function () {
+  var EDGES = {
+    'flow-grid': [
+      ['f-P01', 'f-P05', 'continue as guest'],
+      ['f-P01', 'f-B02', 'sign in / join'],
+      ['f-B02', 'f-B07', ''],
+      ['f-P05', 'f-HB6', ''],
+      ['f-P05', 'f-HB3', 'theme tiles'],
+      ['f-P05', 'f-P09', 'bell'],
+      ['f-P05', 'f-B10', 'search'],
+      ['f-P05', 'f-B11', 'offer card'],
+      ['f-B10', 'f-B26', 'city'],
+      ['f-B26', 'f-BA6', 'save'],
+      ['f-B26', 'f-B12', 'hotel card'],
+      ['f-B12', 'f-H13', 'notice'],
+      ['f-B12', 'f-B27', 'best rate'],
+      ['f-B12', 'f-B14', 'edit stay'],
+      ['f-B14', 'f-B17', 'rooms + rates'],
+      ['f-B17', 'f-P19', 'proceed'],
+      ['f-B17', 'f-SQ', 'earn'],
+      ['f-P19', 'f-B23', 'card'],
+      ['f-P19', 'f-P21', 'charges'],
+      ['f-P19', 'f-B24', 'back'],
+      ['f-P21', 'f-P06', 'after booking'],
+      ['f-P06', 'f-BA2', 'find booking']
+    ],
+    'arch-grid': [
+      ['a-QR', 'a-GATE', 'scan (planned)', 1],
+      ['a-GATE', 'a-WEB', 'guest'],
+      ['a-GATE', 'a-MOB', 'member', 1],
+      ['a-STORE', 'a-MOB', 'install', 1],
+      ['a-SITE', 'a-BOOK', 'Book now', 1],
+      ['a-STAFF', 'a-ADMIN', ''],
+      ['a-WEB', 'a-CADDY', ''],
+      ['a-MOB', 'a-CADDY', '', 1],
+      ['a-BOOK', 'a-CADDY', '', 1],
+      ['a-ADMIN', 'a-CADDY', ''],
+      ['a-CADDY', 'a-API', ''],
+      ['a-API', 'a-DB', ''],
+      ['a-OPERA', 'a-EXP', 'scheduled'],
+      ['a-EXP', 'a-AGENT', 'XML'],
+      ['a-AGENT', 'a-API', 'upload'],
+      ['a-API', 'a-BOT', 'new bookings', 1],
+      ['a-PAY', 'a-GW', '', 1]
+    ],
+    'squad-grid': [
+      ['q-W1', 'q-GATE', 'scan'],
+      ['q-GATE', 'q-W2', 'no', 1],
+      ['q-GATE', 'q-A1', 'yes', 1],
+      ['q-W2', 'q-WIFI', 'room services', 1],
+      ['q-WIFI', 'q-W3', 'on Wi-Fi'],
+      ['q-DAY', 'q-S2', 'member, completed', 1],
+      ['q-W2', 'q-BAN', 'banner', 1],
+      ['q-BAN', 'q-A3', 'join', 1],
+      ['q-A1', 'q-A2', 'not installed', 1],
+      ['q-A2', 'q-A3', 'after install', 1],
+      ['q-A3', 'q-S1', 'register', 1],
+      ['q-A3', 'q-A4', '', 1],
+      ['q-A4', 'q-A5', '', 1],
+      ['q-W3', 'q-ST', 'web orders'],
+      ['q-A5', 'q-ST', 'app orders', 1],
+      ['q-ST', 'q-S2', 'paid, member', 1],
+      ['q-OP', 'q-S2', 'stay', 1],
+      ['q-S2', 'q-S3', '', 1],
+      ['q-S3', 'q-A6', '', 1]
+    ],
+    'lane-grid': [
+      ['s-V1', 's-V2', ''],
+      ['s-V2', 's-BE1', 'search', 1],
+      ['s-BE1', 's-V3', 'rooms + rates', 1],
+      ['s-V3', 's-V4', ''],
+      ['s-V4', 's-BE2', 'confirm', 1],
+      ['s-BE2', 's-O0', '', 1],
+      ['s-O0', 's-O1', 'arrival day', 1],
+      ['s-A1', 's-F1', 'rooms + QR'],
+      ['s-O1', 's-F1', 'arrivals'],
+      ['s-F1', 's-G1', 'room QR'],
+      ['s-G1', 's-GATE', 'planned', 1],
+      ['s-GATE', 's-APP', 'member', 1],
+      ['s-GATE', 's-G2', 'not a member', 1],
+      ['s-K2', 's-PTS', 'paid orders', 1],
+      ['s-F3', 's-PTS', 'stay', 1],
+      ['s-G2', 's-AI1', 'asks'],
+      ['s-F2', 's-G3', 'charge-to-room rooms'],
+      ['s-G2', 's-G3', ''],
+      ['s-G3', 's-K1', 'order'],
+      ['s-G3', 's-S1', 'request'],
+      ['s-G3', 's-R1', 'booking'],
+      ['s-K1', 's-G7', 'status'],
+      ['s-S1', 's-G7', ''],
+      ['s-R1', 's-G7', ''],
+      ['s-G7', 's-AI2', 'chat'],
+      ['s-AI2', 's-S2', 'escalate'],
+      ['s-K2', 's-F3', 'room charges'],
+      ['s-O2', 's-F3', 'departures'],
+      ['s-F3', 's-G8', 'session reset'],
+      ['s-F3', 's-A2', 'room nights']
+    ]
+  };
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function rel(el, g) {
+    var r = el.getBoundingClientRect();
+    var x = r.left - g.left, y = r.top - g.top;
+    return { l: x, t: y, r: x + r.width, b: y + r.height, cx: x + r.width / 2, cy: y + r.height / 2 };
+  }
+  function head(svg, x, y, dir, cls) {
+    var p = document.createElementNS(NS, 'path');
+    var s = 5, l = 8, d;
+    if (dir === 'down') d = 'M' + (x - s) + ',' + (y - l) + ' L' + (x + s) + ',' + (y - l) + ' L' + x + ',' + y + 'Z';
+    else if (dir === 'up') d = 'M' + (x - s) + ',' + (y + l) + ' L' + (x + s) + ',' + (y + l) + ' L' + x + ',' + y + 'Z';
+    else if (dir === 'right') d = 'M' + (x - l) + ',' + (y - s) + ' L' + (x - l) + ',' + (y + s) + ' L' + x + ',' + y + 'Z';
+    else d = 'M' + (x + l) + ',' + (y - s) + ' L' + (x + l) + ',' + (y + s) + ' L' + x + ',' + y + 'Z';
+    p.setAttribute('d', d);
+    p.setAttribute('class', cls);
+    svg.appendChild(p);
+  }
+  function draw(grid) {
+    grid.querySelectorAll('svg, .elabel').forEach(function (n) { n.remove(); });
+    var g = grid.getBoundingClientRect();
+    if (!g.width) return;
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', g.width);
+    svg.setAttribute('height', g.height);
+    grid.appendChild(svg);
+    var gapY = 23;
+    (EDGES[grid.id] || []).forEach(function (e) {
+      var A = document.getElementById(e[0]), B = document.getElementById(e[1]);
+      if (!A || !B) return;
+      var a = rel(A, g), b = rel(B, g), dashed = !!e[3];
+      var d, dir, lx, ly, room = Infinity;
+      if (a.t < b.b && b.t < a.b) {
+        var y = (Math.max(a.t, b.t) + Math.min(a.b, b.b)) / 2;
+        var sx, tx;
+        if (b.cx > a.cx) { sx = a.r; tx = b.l; dir = 'right'; } else { sx = a.l; tx = b.r; dir = 'left'; }
+        d = 'M' + sx + ',' + y + ' H' + tx;
+        lx = (sx + tx) / 2; ly = y; room = Math.abs(tx - sx) - 22;
+        head(svg, tx, y, dir, dashed ? 'head g' : 'head');
+      } else if (b.t >= a.b) {
+        var my = b.t - gapY;
+        if (Math.abs(a.cx - b.cx) < 2) { d = 'M' + a.cx + ',' + a.b + ' V' + b.t; lx = a.cx; ly = (a.b + b.t) / 2; room = Infinity; }
+        else { d = 'M' + a.cx + ',' + a.b + ' V' + my + ' H' + b.cx + ' V' + b.t; lx = (a.cx + b.cx) / 2; ly = my; room = Math.abs(a.cx - b.cx) - 22; }
+        head(svg, b.cx, b.t, 'down', dashed ? 'head g' : 'head');
+      } else {
+        var uy = a.t - gapY;
+        d = 'M' + a.cx + ',' + a.t + ' V' + uy + ' H' + b.cx + ' V' + b.b;
+        lx = (a.cx + b.cx) / 2; ly = uy; room = Math.abs(a.cx - b.cx) - 22;
+        head(svg, b.cx, b.b, 'up', dashed ? 'head g' : 'head');
+      }
+      var p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d);
+      p.setAttribute('class', dashed ? 'edge g' : 'edge');
+      svg.insertBefore(p, svg.firstChild);
+      if (e[2]) {
+        var lab = document.createElement('span');
+        lab.className = dashed ? 'elabel g' : 'elabel';
+        lab.textContent = e[2];
+        lab.style.left = lx + 'px';
+        lab.style.top = ly + 'px';
+        grid.appendChild(lab);
+        if (lab.offsetWidth > room) lab.remove();
+      }
+    });
+  }
+  function drawAll() { document.querySelectorAll('.vl').forEach(draw); }
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function show(name) {
+    if (!document.getElementById(name) || !document.getElementById(name).classList.contains('panel')) name = 'flow';
+    tabs.forEach(function (t) {
+      var on = t.dataset.tab === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      document.getElementById(t.dataset.tab).classList.toggle('off', !on);
+    });
+    requestAnimationFrame(drawAll);
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { location.hash = t.dataset.tab; show(t.dataset.tab); });
+  });
+  window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () { requestAnimationFrame(drawAll); });
+    document.querySelectorAll('.vl').forEach(function (g) { ro.observe(g); });
+  } else {
+    window.addEventListener('resize', drawAll);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll);
+  show(location.hash.slice(1) || 'flow');
+})();
+</script>
+
+</body></html>
