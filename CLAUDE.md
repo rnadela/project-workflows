@@ -7,7 +7,7 @@ Static, client-facing workflow pages for multiple projects. Published with GitHu
 - `<project>/<doc-slug>/index.html`: one self-contained page per document. Use relative links only, since the site lives under `/project-workflows/`.
 - `catalog.js`: the only list of projects and documents. `index.html` renders from it. `hidden: true` on a project or doc hides it from the index (URL stays live).
 - `index.html`: home page with search, project filter chips and `#<project-id>` deep links. Don't hand-write cards here.
-- `<project>/index.html`: optional. If present, it redirects to `../#<project-id>` (copy `agapay/index.html`). Never maintain a second card list.
+- `<project>/index.html`: optional. If present, it redirects to `../#<project-id>` (meta refresh + `location.replace`, see `agapay/index.html` in git history). Never maintain a second card list.
 - `.nojekyll`: keep it, so GitHub Pages serves files as-is.
 
 ## Adding a document

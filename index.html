@@ -234,7 +234,11 @@
           return n + p.docs.length;
         }, 0);
         document.getElementById("summary").textContent =
-          total + " documents across " + projects.length + " projects.";
+          total +
+          (total === 1 ? " document" : " documents") +
+          " across " +
+          projects.length +
+          (projects.length === 1 ? " project." : " projects.");
 
         function esc(s) {
           return String(s).replace(/[&<>"']/g, function (c) {
