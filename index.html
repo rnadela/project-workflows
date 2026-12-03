@@ -210,7 +210,20 @@
     <script src="catalog.js"></script>
     <script>
       (function () {
-        var projects = (window.CATALOG && window.CATALOG.projects) || [];
+        var projects = ((window.CATALOG && window.CATALOG.projects) || [])
+          .filter(function (p) {
+            return !p.hidden;
+          })
+          .map(function (p) {
+            return Object.assign({}, p, {
+              docs: p.docs.filter(function (d) {
+                return !d.hidden;
+              }),
+            });
+          })
+          .filter(function (p) {
+            return p.docs.length;
+          });
         var q = document.getElementById("q");
         var chips = document.getElementById("chips");
         var list = document.getElementById("list");

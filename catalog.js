@@ -2,11 +2,13 @@
 // To add a project: append a new entry to `projects`.
 // type: short label shown as a tag (e.g. "Swimlane", "Prototype", "Flow map", "Spec").
 // updated: YYYY-MM-DD.
+// hidden: true on a project or doc removes it from the index (page URL stays live).
 window.CATALOG = {
   projects: [
     {
       id: "agapay",
       name: "Agapay",
+      hidden: true,
       summary: "Program workflow previews.",
       docs: [
         {
