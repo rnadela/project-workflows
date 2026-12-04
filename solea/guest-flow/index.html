@@ -99,7 +99,7 @@ code { font-family: var(--font-mono); font-size: 12px; background: color-mix(in 
 
 #flow-grid { grid-template-columns: 92px repeat(5, minmax(220px, 1fr)); grid-template-rows: auto repeat(10, auto); min-width: 1230px; }
 #lane-grid { grid-template-columns: 92px repeat(9, minmax(140px, 1fr)); grid-template-rows: auto repeat(13, auto); min-width: 1400px; }
-#squad-grid { grid-template-columns: 92px repeat(5, minmax(210px, 1fr)); grid-template-rows: auto repeat(9, auto); min-width: 1150px; }
+#squad-grid { grid-template-columns: 92px repeat(6, minmax(190px, 1fr)); grid-template-rows: auto repeat(9, auto); min-width: 1320px; }
 #arch-grid { grid-template-columns: 92px repeat(6, minmax(185px, 1fr)); grid-template-rows: auto repeat(7, auto); min-width: 1230px; }
 .step.ext { background: color-mix(in srgb, var(--fg) 6%, var(--surface)); border: 1px solid var(--line); }
 .s-ext { background: color-mix(in srgb, var(--fg) 6%, var(--surface)); color: var(--muted); border-color: var(--line); }
@@ -149,7 +149,7 @@ svg.eco { display: block; width: 100%; min-width: 960px; height: auto; }
 
 <div class="wrap">
   <header>
-    <span class="eyebrow">Client vision: "Solea App Interface (Reference)" board, all 69 boxes / 63 lines, read 28 Nov 2026 &nbsp;·&nbsp; current app: zuroy-web develop d251b910 &nbsp;·&nbsp; ecosystem: daloy forge, 28 Nov 2026</span>
+    <span class="eyebrow">Client vision: "Solea App Interface (Reference)" board, all 69 boxes / 63 lines, read 28 Nov 2026 &nbsp;·&nbsp; current app: zuroy-web develop d251b910 &nbsp;·&nbsp; ecosystem: daloy forge, 28–30 Nov 2026 &nbsp;·&nbsp; walk-in QR, 4 Dec 2026</span>
     <h1>Solea Guest Flow Map</h1>
     <p class="lede">The client's board shows where the Solea guest app should go: a full stay-booking app in the style of Ascott, with IHG and Hilton ideas layered in. Every tab compares the <b>current app</b> (zuroy, live at Solea) with the <b>ecosystem</b>: the hotel suite being built in the daloy repo, which the zuroy guest app moves into. The current app is an in-stay concierge reached by room QR; almost everything before arrival is built in the ecosystem.</p>
     <div class="stats">
@@ -163,7 +163,7 @@ svg.eco { display: block; width: 100%; min-width: 960px; height: auto; }
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-flow" aria-controls="flow" aria-selected="true" data-tab="flow"><span class="num">1</span><span class="t"><b>Guest journey</b><small>Current app vs ecosystem, per board screen</small></span></button>
     <button class="tab" role="tab" id="tab-swimlane" aria-controls="swimlane" aria-selected="false" data-tab="swimlane"><span class="num">2</span><span class="t"><b>Swimlane by user</b><small>Who does what: current app vs ecosystem</small></span></button>
-    <button class="tab" role="tab" id="tab-squad" aria-controls="squad" aria-selected="false" data-tab="squad"><span class="num">3</span><span class="t"><b>QR entry + Solea Squad</b><small>Current app vs ecosystem: gate, app, points</small></span></button>
+    <button class="tab" role="tab" id="tab-squad" aria-controls="squad" aria-selected="false" data-tab="squad"><span class="num">3</span><span class="t"><b>QR entry + Solea Squad</b><small>Current app vs ecosystem: gate, app, points, walk-ins</small></span></button>
     <button class="tab" role="tab" id="tab-arch" aria-controls="arch" aria-selected="false" data-tab="arch"><span class="num">4</span><span class="t"><b>Architecture</b><small>Current app vs ecosystem diagrams</small></span></button>
   </nav>
 
@@ -200,7 +200,7 @@ svg.eco { display: block; width: 100%; min-width: 960px; height: auto; }
         <div class="band" style="grid-row:11"></div>
 
         <!-- r2 -->
-        <div class="cell" style="grid-column:3;grid-row:2"><div class="step part" id="f-P01"><b>Launch: ways in</b><span>Current app: room QR scan + splash. Ecosystem: QR opens a web page asking about Solea Squad membership; members go to the app, others stay on web as guests</span><span class="ids">Ascott 01</span></div></div>
+        <div class="cell" style="grid-column:3;grid-row:2"><div class="step part" id="f-P01"><b>Launch: ways in</b><span>Current app: room QR scan + splash. Ecosystem: QR opens a web page asking about Solea Squad membership; members go to the app, others stay on web as guests. A walk-in QR in common areas does the same for guests with no room</span><span class="ids">Ascott 01</span></div></div>
         <div class="cell" style="grid-column:5;grid-row:2"><div class="step gap" id="f-B02"><b>Solea Squad accounts</b><span>Sign in, register (referral, residency, consent), forgot password, join card. Planned inside the native app</span><span class="ids">Ascott 02 · 03 · 04 · Hilton B2</span></div></div>
         <!-- r3 -->
         <div class="cell" style="grid-column:2;grid-row:3"><div class="step ok" id="f-HB6"><b>AI chat from Home</b><span>Chat bubble, AI assistant, hand-off to staff</span><span class="ids">Hilton B6</span></div></div>
@@ -375,7 +375,7 @@ svg.eco { display: block; width: 100%; min-width: 960px; height: auto; }
   <section class="panel off" id="squad" role="tabpanel" aria-labelledby="tab-squad">
     <div class="intro">
       <h2>QR entry, member app and Solea Squad points</h2>
-      <p class="sub">Solea's plan, not on the client board: the room QR first opens a web page asking whether the guest has a Solea Squad membership. Members go to the React Native app (or the store to install it); everyone else stays on the web, as in the current app. The gate, app and points are built in the ecosystem. Members earn reward points on what they buy, including in-room dining, orders, bookings and hotel stays.</p>
+      <p class="sub">Solea's plan, not on the client board: the room QR first opens a web page asking whether the guest has a Solea Squad membership. Members go to the React Native app (or the store to install it); everyone else stays on the web, as in the current app. The gate, app and points are built in the ecosystem. Members earn reward points on what they buy, including in-room dining, orders, bookings and hotel stays. Guests who aren't staying scan one walk-in QR posted around the hotel and get the same split, with a smaller set of services and no room.</p>
       <div class="legend">
         <span class="pill s-ok">In current app</span>
         <span class="pill s-part">Current app, partly</span>
@@ -390,6 +390,7 @@ svg.eco { display: block; width: 100%; min-width: 960px; height: auto; }
         <div class="stripe gaplane" style="grid-column:4"></div>
         <div class="stripe gaplane" style="grid-column:5"></div>
         <div class="stripe alt" style="grid-column:6"></div>
+        <div class="stripe gaplane" style="grid-column:7"></div>
 
         <div class="lh" style="grid-column:1"></div>
         <div class="lh c-ok" style="grid-column:2">Guest on web<small>current app, ported to ecosystem</small></div>
@@ -397,6 +398,7 @@ svg.eco { display: block; width: 100%; min-width: 960px; height: auto; }
         <div class="lh c-gap" style="grid-column:4">Member app<small>ecosystem, React Native</small></div>
         <div class="lh c-gap" style="grid-column:5">Solea Squad<small>ecosystem, membership + points</small></div>
         <div class="lh c-ok" style="grid-column:6">Staff + systems<small>current app</small></div>
+        <div class="lh c-gap" style="grid-column:7">Walk-in guest<small>ecosystem, no room</small></div>
 
         <div class="phase" style="grid-row:2">Scan</div>
         <div class="phase" style="grid-row:3">Route</div>
@@ -412,7 +414,7 @@ svg.eco { display: block; width: 100%; min-width: 960px; height: auto; }
         <div class="cell" style="grid-column:3;grid-row:2"><div class="step gap" id="q-GATE"><b>"Do you have a Solea Squad membership?"</b><span>Asked once per stay on each device, before Home</span></div></div>
 
         <div class="cell" style="grid-column:2;grid-row:3"><div class="step ok" id="q-W2"><b>Continue as web guest</b><span>Today's Home, same room session</span></div></div>
-        <div class="cell" style="grid-column:4;grid-row:3"><div class="step gap" id="q-A1"><b>Open the app</b><span>Deep link carries the room so the app lands in this stay</span></div></div>
+        <div class="cell" style="grid-column:4;grid-row:3"><div class="step gap" id="q-A1"><b>Open the app</b><span>Room QR: deep link carries the room so the app lands in this stay. Walk-in QR: app opens without a stay</span></div></div>
 
         <div class="cell" style="grid-column:2;grid-row:5"><div class="step gap" id="q-WIFI"><b>Hotel Wi-Fi check</b><span>API checks the guest Wi-Fi address. Off Wi-Fi: browse only; tapping a room service shows "Connect to Solea Wi-Fi"</span></div></div>
         <div class="cell" style="grid-column:2;grid-row:7"><div class="step ok" id="q-W3"><b>Order, book, request</b><span>On hotel Wi-Fi: dining, pre-order, services, chat, court free hours. No points until they join</span></div></div>
@@ -433,6 +435,11 @@ svg.eco { display: block; width: 100%; min-width: 960px; height: auto; }
         <div class="cell" style="grid-column:5;grid-row:9"><div class="step gap" id="q-S2"><b>Earn points</b><span>Flat points per peso, rate set by Solea in admin. Zuroy awards cash, card and GCash orders; court bookings earn on Completed from the quote, minus free hours; anything charged to the room earns through the OPERA folio. Earn only in v1</span></div></div>
         <div class="cell" style="grid-column:6;grid-row:9"><div class="step part" id="q-OP"><b>Hotel stay spend</b><span>Folio charges net of tax and service charge, nightly Report Scheduler export after night audit</span></div></div>
 
+        <div class="cell" style="grid-column:7;grid-row:2"><div class="step gap" id="q-WK1"><b>Scan walk-in QR</b><span>One code for the whole hotel: lobby, pool, restaurants. Printed from a new walk-in poster template</span></div></div>
+        <div class="cell" style="grid-column:7;grid-row:3"><div class="step gap" id="q-WK2"><b>Continue as walk-in</b><span>Anonymous session with no room. Ends at midnight Manila time; the next day they scan again</span></div></div>
+        <div class="cell" style="grid-column:7;grid-row:7"><div class="step gap" id="q-WK3"><b>Walk-in services</b><span>Info, map, day-use court booking, chat (AI + staff), guest modules (S24, Fit Health Club). No in-room dining, pre-order, restaurant reservations, housekeeping or Charge to Room</span></div></div>
+        <div class="cell" style="grid-column:7;grid-row:8"><div class="step gap" id="q-WK4"><b>Wi-Fi and chat rules</b><span>Browsing and court booking work anywhere. Chat and module sign-up need hotel Wi-Fi. Chat asks for a name first, and a phone if the hotel turns that on</span></div></div>
+        <div class="cell" style="grid-column:7;grid-row:9"><div class="step gap" id="q-WK5"><b>After midnight</b><span>Staff keep the chat in Messages, tagged Walk-in. The guest's phone no longer shows it</span></div></div>
         <div class="cell" style="grid-column:4;grid-row:10"><div class="step gap" id="q-A6"><b>See points in the app</b><span>Balance and history</span></div></div>
         <div class="cell" style="grid-column:5;grid-row:10"><div class="step gap" id="q-S3"><b>Points ledger</b><span>Balance, earn history per stay</span></div></div>
       </div>
@@ -471,14 +478,31 @@ svg.eco { display: block; width: 100%; min-width: 960px; height: auto; }
         </ul>
       </div>
       <div class="fact">
-        <h3>Moving to the ecosystem (28 Nov 2026)</h3>
+        <h3>Walk-in QR, decided 4 Dec 2026</h3>
         <ul>
-          <li>The ecosystem lives in the daloy repo, built on daloy Core. zuroy is not rebuilt in place.</li>
-          <li>Build order: hospitality core plus the guest app port, then Solea cutover, then the booking engine, then Solea Squad, then the React Native app.</li>
+          <li>One QR for the whole hotel, the same code in every common area, for guests with no room.</li>
+          <li>Scanning it shows the same Squad question as the room QR. Members open the app without a stay; everyone else continues as an anonymous walk-in.</li>
+          <li>Walk-ins get info, the map, day-use court booking, chat with the AI and staff, and guest modules such as S24 and Fit Health Club.</li>
+          <li>No in-room dining, pre-order, restaurant reservations, housekeeping or Charge to Room.</li>
+          <li>Browsing and day-use court booking work anywhere. Walk-in chat and module sign-up need hotel Wi-Fi.</li>
+          <li>Walk-in chat asks for a name before the first message. Asking for a phone number is a per-hotel setting.</li>
+          <li>Squad members earn points on cash, card and GCash, net of VAT and service charge. There is no folio.</li>
+          <li>A walk-in session ends at midnight Manila time. Staff keep the chat, tagged Walk-in; the guest's phone no longer shows it.</li>
+          <li>The admin print page gets a walk-in poster template.</li>
+          <li>Built in the ecosystem with the Squad phase. The current app doesn't change.</li>
+        </ul>
+      </div>
+      <div class="fact">
+        <h3>Moving to the ecosystem (28–30 Nov 2026)</h3>
+        <ul>
+          <li>The ecosystem lives in the daloy repo, built on daloy Core. daloy is already live at Solea (HRIS and OJT, about 205 users), and the hotel modules join that same server. zuroy is not rebuilt in place.</li>
+          <li>The hotel line is one module, <code>hospitality</code>, sold as Zuroy, with separately licensed sub-modules. Shared parts (rooms, stays, guests, room QR) sit in the hospitality core. daloy keeps selling HRIS to companies that aren't hotels.</li>
+          <li>Build order: guest app port, then Solea cutover, then Solea Squad and the React Native app, then the booking engine, online payments and the OPERA reservation bot. Front office, POS and channel manager are deferred.</li>
           <li>Until cutover, the current app gets bug fixes and small Solea asks only; new features are built in the ecosystem.</li>
-          <li>Cutover in one night on Solea's spare on-prem VM, rehearsed on a production copy first. The current app stays as the rollback and the OPERA agent is pointed at the new system.</li>
-          <li>All data moves, with full history. Staff keep their passwords; roles are mapped to daloy module roles by a reviewed script.</li>
-          <li>New room QR codes and reprinted cards, because the subdomains change. Still one fixed QR per room plus the Wi-Fi gate; staff can rotate one room's QR if it leaks.</li>
+          <li>Cutover in one night on the live daloy server, rehearsed on a production copy first. zuroy's server stays as the rollback, zuroy's web addresses switch over at cutover, and the OPERA agent is pointed at the new system.</li>
+          <li>All data moves, with full history. Staff keep their passwords and come in as separate accounts, not merged with HRIS users; roles are mapped by a reviewed script.</li>
+          <li>zuroy's web addresses are kept for now, so room QR cards keep working and nothing is reprinted at cutover. New addresses and the reprint come later. Still one fixed QR per room plus the Wi-Fi gate; staff can rotate one room's QR if it leaks.</li>
+          <li>The code moves by copy and adapt, never a rewrite. zuroy's tests come across as proof nothing changed.</li>
           <li>Guests see only the hotel's brand.</li>
         </ul>
       </div>
@@ -486,13 +510,11 @@ svg.eco { display: block; width: 100%; min-width: 960px; height: auto; }
         <h3>Still open</h3>
         <ul>
           <li>Solea's starting peso-per-point number, before launch.</li>
+          <li>Payment gateway: leaning PayMongo (cards, GCash, Maya). BDO is being compared; Solea finance to send BDO's rates. PayMongo card holds last only 7 days, so flexible rates need saved cards, or prepay only at launch.</li>
           <li>Folio export: exact Report Scheduler report and fields (nightly, net charges per stay).</li>
-          <li>Payment gateway: Solea finance to propose, likely their acquiring bank's; must support card validation and prepay.</li>
           <li>Allotment export: exact OPERA report and fields for daily availability per room type, 365 days ahead.</li>
           <li>Solea IT: guest Wi-Fi subnet, guest Wi-Fi reaching the new server directly (no hairpin), and the public port forward keeping the real visitor address.</li>
-          <li>Ecosystem: exact split of zuroy into modules, and which shared parts go into the hospitality core.</li>
-          <li>New subdomain names, needed before the QR reprint.</li>
-          <li>Product name for the ecosystem.</li>
+          <li>Final list of hospitality sub-modules and what each needs, for the architecture step.</li>
           <li>NestJS 11 to 12 upgrade of the ported code.</li>
         </ul>
       </div>
@@ -672,10 +694,10 @@ svg.eco { display: block; width: 100%; min-width: 960px; height: auto; }
 <symbol id="i-id" viewBox="0 0 48 48"><rect x="4" y="9" width="40" height="30" rx="4" fill="#7b4bd1"/><circle cx="16" cy="22" r="5" fill="#fff"/><path d="M8 34a8 7 0 0 1 16 0z" fill="#fff"/><path d="M28 19h11M28 25h11M28 31h7" stroke="#fff" stroke-width="3" stroke-linecap="round"/></symbol>
 </defs>
 <text class="ttl" x="560" y="48">Hospitality Ecosystem · Architecture Diagram</text>
-<text class="ns" x="560" y="72">daloy repo · one deployment per hotel group · Solea first</text>
+<text class="ns" x="560" y="72">daloy repo · hospitality module (Zuroy) · one deployment per hotel group · Solea first</text>
 <use href="#i-guest" x="116.0" y="116.0" width="48" height="48"/>
 <text class="nl" x="140" y="180.0">Hotel guest</text>
-<text class="ns" x="140" y="195.0">scans the room QR</text>
+<text class="ns" x="140" y="195.0">scans room or walk-in QR</text>
 <text class="stp" x="102.0" y="120.0">5</text>
 <use href="#i-member" x="306.0" y="116.0" width="48" height="48"/>
 <text class="nl" x="330" y="180.0">Squad member</text>
@@ -757,16 +779,16 @@ svg.eco { display: block; width: 100%; min-width: 960px; height: auto; }
 <text class="tl" x="446" y="652">points</text>
 <rect class="tile" x="488" y="578" width="72" height="100" rx="6"/>
 <use href="#i-desk" x="510" y="590" width="28" height="28"/>
-<use href="#bdg" x="544" y="582" width="12" height="12" style="color:#d23b3b"/>
+<use href="#bdg" x="544" y="582" width="12" height="12" style="color:#e0a100"/>
 <text class="tl" x="524" y="638">Front</text>
 <text class="tl" x="524" y="652">office</text>
 <rect class="tile" x="566" y="578" width="72" height="100" rx="6"/>
 <use href="#i-pos" x="588" y="590" width="28" height="28"/>
-<use href="#bdg" x="622" y="582" width="12" height="12" style="color:#d23b3b"/>
+<use href="#bdg" x="622" y="582" width="12" height="12" style="color:#e0a100"/>
 <text class="tl" x="602" y="638">POS</text>
 <rect class="tile" x="644" y="578" width="72" height="100" rx="6"/>
 <use href="#i-net" x="666" y="590" width="28" height="28"/>
-<use href="#bdg" x="700" y="582" width="12" height="12" style="color:#d23b3b"/>
+<use href="#bdg" x="700" y="582" width="12" height="12" style="color:#e0a100"/>
 <text class="tl" x="680" y="638">Channel</text>
 <text class="tl" x="680" y="652">manager</text>
 <rect class="tile" x="722" y="578" width="72" height="100" rx="6"/>
@@ -854,11 +876,11 @@ svg.eco { display: block; width: 100%; min-width: 960px; height: auto; }
 <text class="lg" x="84" y="1268">3  OPERA exports report XML</text>
 <text class="lg" x="564" y="1268">4  Agent uploads it to the hospitality core</text>
 <text class="lg" x="84" y="1290">5  Guest scans room QR; room services need hotel Wi-Fi</text>
-<text class="ft" x="60" y="1342">Updated 28 Nov 2026</text>
+<text class="ft" x="60" y="1342">Updated 4 Dec 2026</text>
 <text class="ft" x="1060" y="1342" text-anchor="end">daloy/_bmad-output/forge/hospitality-ecosystem/forged-idea.md</text>
 </svg>
     </div>
-    <p class="note">Still open: the exact split of zuroy into modules, new subdomain names, the product name, and the NestJS 11 to 12 upgrade. Solea still has to confirm the points rate, the payment gateway, the OPERA reports, and network checks on the new VM.</p>
+    <p class="note">Still open: the final list of hospitality sub-modules and the NestJS 11 to 12 upgrade. Solea still has to confirm the points rate, the payment gateway (leaning PayMongo), the OPERA reports, and network checks on the new server. Front office, POS and channel manager are deferred, so they are marked Later.</p>
   </section>
 </div>
 <script>
@@ -935,7 +957,13 @@ document.querySelectorAll('.seg button').forEach(function (b) {
       ['q-ST', 'q-S2', 'paid, member', 1],
       ['q-OP', 'q-S2', 'stay', 1],
       ['q-S2', 'q-S3', '', 1],
-      ['q-S3', 'q-A6', '', 1]
+      ['q-S3', 'q-A6', '', 1],
+      ['q-WK1', 'q-GATE', 'scan', 1],
+      ['q-GATE', 'q-WK2', 'no, walk-in', 1],
+      ['q-WK2', 'q-WK3', '', 1],
+      ['q-WK3', 'q-WK4', '', 1],
+      ['q-WK4', 'q-ST', 'chat, sign-ups', 1],
+      ['q-WK4', 'q-WK5', '', 1]
     ],
     'lane-grid': [
       ['s-V1', 's-V2', ''],

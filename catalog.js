@@ -16,7 +16,7 @@ window.CATALOG = {
           type: "Flow map",
           updated: "2026-12-04",
           summary:
-            "Guest journey, swimlane by user, QR entry + Solea Squad, and architecture: current app vs ecosystem.",
+            "Guest journey, swimlane by user, QR entry + Solea Squad (including walk-in guests), and architecture: current app vs ecosystem.",
         },
       ],
     },
