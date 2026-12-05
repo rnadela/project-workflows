@@ -1,10 +1,10 @@
 # Project workflows
 
-Client-facing workflow pages, one folder per project. Published with GitHub Pages.
+Client-facing workflow pages, one folder per project. Served at https://docs.ralphnadela.com (self-hosted, see `CLAUDE.md`).
 
-| Project | Page                                                                            |
-| ------- | ------------------------------------------------------------------------------- |
-| Solea   | [Guest flow map](https://rnadela.github.io/project-workflows/solea/guest-flow/) |
+| Project | Page                                                             |
+| ------- | ---------------------------------------------------------------- |
+| Solea   | [Guest flow map](https://docs.ralphnadela.com/solea/guest-flow/) |
 
 ## Adding a doc
 
