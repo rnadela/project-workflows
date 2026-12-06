@@ -1,0 +1,1877 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>How the egg booking system works</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <style>
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+      }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <style>
+      /* Layout: one reading column, diagrams break wider in their own scroll boxes. Slate ground, yolk accent marks the hop that matters. */
+      :root {
+        --bg: #f5f7f9;
+        --panel: #ffffff;
+        --fg: #17212b;
+        --muted: #5a6775;
+        --line: #c6cfd8;
+        --lane: #eaeef2;
+        --accent: #c27c00;
+        --accent-soft: #fbefd6;
+        --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+        --body: "Instrument Sans", system-ui, -apple-system, sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0f151b;
+          --panel: #17202a;
+          --fg: #e5eaef;
+          --muted: #93a1ae;
+          --line: #34414e;
+          --lane: #131b23;
+          --accent: #f0b03a;
+          --accent-soft: #3a2c10;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0f151b;
+        --panel: #17202a;
+        --fg: #e5eaef;
+        --muted: #93a1ae;
+        --line: #34414e;
+        --lane: #131b23;
+        --accent: #f0b03a;
+        --accent-soft: #3a2c10;
+        color-scheme: dark;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--body);
+        font-size: 15px;
+        line-height: 1.55;
+        padding-left: max(16px, env(safe-area-inset-left, 0px));
+        padding-right: max(16px, env(safe-area-inset-right, 0px));
+        padding-block: 40px 64px;
+      }
+      main {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        gap: 56px;
+      }
+      header {
+        display: grid;
+        gap: 10px;
+        max-width: 760px;
+      }
+      .eyebrow {
+        font: 500 12px/1 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      h1 {
+        font: 700 clamp(30px, 5vw, 46px)/1.05 var(--display);
+        margin: 0;
+        text-wrap: balance;
+      }
+      h2 {
+        font: 600 26px/1.15 var(--display);
+        margin: 0;
+        text-wrap: balance;
+      }
+      h3 {
+        font: 600 15px/1.3 var(--body);
+        margin: 0;
+      }
+      p {
+        margin: 0;
+        max-width: 68ch;
+      }
+      .lede {
+        color: var(--muted);
+        font-size: 17px;
+      }
+      section {
+        display: grid;
+        gap: 18px;
+      }
+      .sec-head {
+        display: grid;
+        gap: 6px;
+      }
+      figure {
+        margin: 0;
+        display: grid;
+        gap: 10px;
+      }
+      .scroll {
+        overflow-x: auto;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px;
+      }
+      .scroll svg {
+        display: block;
+        width: 100%;
+        min-width: 900px;
+        height: auto;
+        color: var(--fg);
+      }
+      figcaption {
+        color: var(--muted);
+        font-size: 13.5px;
+        max-width: 80ch;
+      }
+      code,
+      .mono {
+        font-family: var(--mono);
+        font-size: 0.88em;
+      }
+
+      /* SVG roles */
+      .lane-a {
+        fill: var(--panel);
+      }
+      .lane-b {
+        fill: var(--lane);
+      }
+      .box {
+        fill: var(--panel);
+        stroke: var(--line);
+        stroke-width: 1.2;
+      }
+      .box.sys {
+        fill: var(--lane);
+      }
+      .box.hot {
+        stroke: var(--accent);
+        stroke-width: 2;
+        fill: var(--accent-soft);
+      }
+      .box.ghost {
+        stroke-dasharray: 5 4;
+        fill: none;
+      }
+      .frame {
+        fill: none;
+        stroke: var(--muted);
+        stroke-dasharray: 6 5;
+        stroke-width: 1.2;
+      }
+      .frame.hot {
+        stroke: var(--accent);
+      }
+      .edge {
+        fill: none;
+        stroke: var(--fg);
+        stroke-width: 1.4;
+      }
+      .edge.dash {
+        stroke-dasharray: 5 4;
+        stroke: var(--muted);
+      }
+      .edge.hot {
+        stroke: var(--accent);
+        stroke-width: 2;
+      }
+      .divider {
+        stroke: var(--line);
+        stroke-dasharray: 3 5;
+      }
+      .t {
+        fill: var(--fg);
+        font: 600 13px var(--body);
+      }
+      .s {
+        fill: var(--muted);
+        font: 400 11px var(--mono);
+      }
+      .lbl {
+        fill: var(--muted);
+        font: 500 11px var(--body);
+      }
+      .lbl.hot {
+        fill: var(--accent);
+        font-weight: 600;
+      }
+      .lane-name {
+        fill: var(--fg);
+        font: 600 13px var(--body);
+      }
+      .phase {
+        fill: var(--muted);
+        font: 500 11px var(--mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .arrowhead {
+        fill: var(--fg);
+      }
+      .arrowhead.hot {
+        fill: var(--accent);
+      }
+      .arrowhead.dim {
+        fill: var(--muted);
+      }
+
+      /* Decisions grid */
+      .rules {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1px;
+        background: var(--line);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .rule {
+        background: var(--panel);
+        padding: 16px 18px;
+        display: grid;
+        gap: 6px;
+        align-content: start;
+        min-width: 0;
+      }
+      .rule .id {
+        font: 500 11px var(--mono);
+        color: var(--accent);
+        letter-spacing: 0.04em;
+      }
+      .rule p {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .states {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        font-size: 13px;
+      }
+      .chip {
+        font: 500 12px var(--mono);
+        padding: 4px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--panel);
+      }
+      .chip.end {
+        border-color: var(--accent);
+      }
+      .sep {
+        color: var(--muted);
+      }
+
+      .variant {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+      }
+      .variant > div {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px 18px;
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+      }
+      .variant p {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      footer {
+        color: var(--muted);
+        font-size: 13px;
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+      }
+
+      /* Tabs */
+      .tabs {
+        display: flex;
+        gap: 4px;
+        border-bottom: 1px solid var(--line);
+        margin-top: -28px;
+        flex-wrap: wrap;
+      }
+      .tab {
+        font: 600 15px var(--body);
+        color: var(--muted);
+        background: none;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        padding: 10px 16px 12px;
+        margin-bottom: -1px;
+        cursor: pointer;
+      }
+      .tab:hover {
+        color: var(--fg);
+      }
+      .tab[aria-selected="true"] {
+        color: var(--fg);
+        border-bottom-color: var(--accent);
+      }
+      .tab:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
+      .tab small {
+        display: block;
+        font: 400 12px var(--body);
+        color: var(--muted);
+      }
+      .panel {
+        display: grid;
+        gap: 56px;
+      }
+      .people {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+      }
+      .people > div {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 18px;
+        display: grid;
+        gap: 8px;
+        align-content: start;
+        min-width: 0;
+      }
+      .people .role {
+        font: 600 19px var(--display);
+      }
+      .people ul {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--muted);
+        font-size: 14px;
+        display: grid;
+        gap: 4px;
+      }
+      .todo {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 1px;
+        background: var(--line);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .todo li {
+        background: var(--panel);
+        padding: 14px 18px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+        gap: 16px;
+      }
+      .todo li span {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      @media (max-width: 600px) {
+        .todo li {
+          grid-template-columns: 1fr;
+          gap: 4px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="eyebrow">Egg Booking System · first release</span>
+        <h1>How the egg booking system works</h1>
+        <p class="lede">
+          From the moment a customer asks for eggs to the day their payment
+          comes in: who does each step, and what the system takes care of on its
+          own.
+        </p>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="View">
+        <button
+          class="tab"
+          role="tab"
+          id="tab-overview"
+          aria-controls="overview"
+          aria-selected="true"
+        >
+          Overview<small>for the business</small>
+        </button>
+        <button
+          class="tab"
+          role="tab"
+          id="tab-technical"
+          aria-controls="technical"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          Technical<small>architecture and build rules</small>
+        </button>
+      </div>
+
+      <!-- ================= OVERVIEW (client) ================= -->
+      <div
+        class="panel"
+        id="overview"
+        role="tabpanel"
+        aria-labelledby="tab-overview"
+      >
+        <section>
+          <div class="sec-head">
+            <span class="eyebrow">Who uses it</span>
+            <h2>Three kinds of login, one shared record</h2>
+            <p>
+              Everyone works from the same up-to-date information. There is no
+              more copying between sheets at month-end.
+            </p>
+          </div>
+          <div class="people">
+            <div>
+              <span class="role">Sales reps</span>
+              <ul>
+                <li>Book orders from their phone in under a minute</li>
+                <li>Prices fill in from each customer's price list</li>
+                <li>
+                  See only their own customers and what those customers owe
+                </li>
+              </ul>
+            </div>
+            <div>
+              <span class="role">Office staff</span>
+              <ul>
+                <li>Print each day's delivery list and DRs</li>
+                <li>Record what was delivered, returned or cancelled</li>
+                <li>Record payments as they come in</li>
+              </ul>
+            </div>
+            <div>
+              <span class="role">Owner</span>
+              <ul>
+                <li>See sales, deliveries and who owes money at any time</li>
+                <li>Get month-end reports without building them by hand</li>
+                <li>Manage logins for staff and reps</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="sec-head">
+            <span class="eyebrow">Day to day</span>
+            <h2>From order to payment</h2>
+            <p>
+              Each row is a person. The bottom row is what the system does for
+              them, without anyone having to remember.
+            </p>
+          </div>
+          <figure>
+            <div class="scroll">
+              <svg
+                viewBox="0 0 1190 486"
+                role="img"
+                aria-label="The sales rep books an order and the system gives it the next DR number. Office prints the delivery list and DRs, then records each delivery; a delivered order starts the customer's balance straight away. The system sends an overdue reminder, the rep follows up, office records the payment, and the owner sees it all on the dashboard and in monthly reports."
+              >
+                <defs>
+                  <marker
+                    id="c3"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path class="arrowhead" d="M0 0 L10 5 L0 10 z" />
+                  </marker>
+                  <marker
+                    id="c3h"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path class="arrowhead hot" d="M0 0 L10 5 L0 10 z" />
+                  </marker>
+                </defs>
+                <rect class="lane-a" x="0" y="36" width="1180" height="110" />
+                <rect class="lane-b" x="0" y="146" width="1180" height="110" />
+                <rect class="lane-a" x="0" y="256" width="1180" height="110" />
+                <rect class="lane-b" x="0" y="366" width="1180" height="110" />
+                <line class="divider" x1="0" y1="146" x2="1180" y2="146" />
+                <line class="divider" x1="0" y1="256" x2="1180" y2="256" />
+                <line class="divider" x1="0" y1="366" x2="1180" y2="366" />
+                <text class="lane-name" x="14" y="96">Sales rep</text>
+                <text class="lane-name" x="14" y="206">Office staff</text>
+                <text class="lane-name" x="14" y="316">Owner</text>
+                <text class="lane-name" x="14" y="418">The system</text>
+                <text class="s" x="14" y="436">automatic</text>
+
+                <line class="divider" x1="125" y1="8" x2="125" y2="476" />
+                <line class="divider" x1="280" y1="8" x2="280" y2="476" />
+                <line class="divider" x1="580" y1="8" x2="580" y2="476" />
+                <line class="divider" x1="1030" y1="8" x2="1030" y2="476" />
+                <text class="phase" x="138" y="26">1 · Order</text>
+                <text class="phase" x="292" y="26">2 · Deliver</text>
+                <text class="phase" x="592" y="26">3 · Collect</text>
+                <text class="phase" x="1042" y="26">4 · Review</text>
+
+                <rect
+                  class="box"
+                  x="140"
+                  y="61"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="152" y="86">Book order</text>
+                <text class="s" x="152" y="104">price filled in</text>
+                <rect
+                  class="box"
+                  x="740"
+                  y="61"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="752" y="86">Follow up</text>
+                <text class="s" x="752" y="104">within 3 days</text>
+
+                <rect
+                  class="box"
+                  x="290"
+                  y="171"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="302" y="196">Print list, DRs</text>
+                <text class="s" x="302" y="214">morning, by area</text>
+                <rect
+                  class="box hot"
+                  x="440"
+                  y="171"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="452" y="196">Record delivery</text>
+                <text class="s" x="452" y="214">plus any returns</text>
+                <rect
+                  class="box"
+                  x="890"
+                  y="171"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="902" y="196">Record payment</text>
+                <text class="s" x="902" y="214">oldest DR first</text>
+
+                <rect
+                  class="box"
+                  x="1040"
+                  y="281"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="1052" y="306">Dashboard</text>
+                <text class="s" x="1052" y="324">sales, who owes</text>
+
+                <rect
+                  class="box sys"
+                  x="140"
+                  y="391"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="152" y="416">DR number given</text>
+                <text class="s" x="152" y="434">never skips</text>
+                <rect
+                  class="box sys"
+                  x="290"
+                  y="391"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="302" y="416">Out for delivery</text>
+                <text class="s" x="302" y="434">status updated</text>
+                <rect
+                  class="box hot"
+                  x="440"
+                  y="391"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="452" y="416">Balance opens</text>
+                <text class="s" x="452" y="434">due per terms</text>
+                <rect
+                  class="box sys"
+                  x="590"
+                  y="391"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="602" y="416">Overdue reminder</text>
+                <text class="s" x="602" y="434">sent by itself</text>
+                <rect
+                  class="box sys"
+                  x="740"
+                  y="391"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="752" y="416">Follow-up saved</text>
+                <text class="s" x="752" y="434">date and time</text>
+                <rect
+                  class="box sys"
+                  x="890"
+                  y="391"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="902" y="416">Balance drops</text>
+                <text class="s" x="902" y="434">payment applied</text>
+                <rect
+                  class="box sys"
+                  x="1040"
+                  y="391"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="1052" y="416">Monthly reports</text>
+                <text class="s" x="1052" y="434">no manual work</text>
+
+                <path class="edge" d="M270 421 H288" marker-end="url(#c3)" />
+                <path class="edge" d="M420 421 H438" marker-end="url(#c3)" />
+                <path class="edge" d="M570 421 H588" marker-end="url(#c3)" />
+                <path class="edge" d="M720 421 H738" marker-end="url(#c3)" />
+                <path class="edge" d="M870 421 H888" marker-end="url(#c3)" />
+                <path class="edge" d="M1020 421 H1038" marker-end="url(#c3)" />
+
+                <path class="edge" d="M205 121 V389" marker-end="url(#c3)" />
+                <text class="lbl" x="212" y="206">sends order</text>
+                <path class="edge" d="M420 201 H438" marker-end="url(#c3)" />
+                <path class="edge" d="M355 231 V389" marker-end="url(#c3)" />
+                <text class="lbl" x="362" y="318">starts the run</text>
+                <path
+                  class="edge hot"
+                  d="M505 231 V389"
+                  marker-end="url(#c3h)"
+                />
+                <text class="lbl hot" x="512" y="306">delivered:</text>
+                <text class="lbl hot" x="512" y="320">opens at once</text>
+                <path
+                  class="edge"
+                  d="M655 391 V91 H738"
+                  marker-end="url(#c3)"
+                />
+                <text class="lbl" x="662" y="138">reminder</text>
+                <path class="edge" d="M805 121 V389" marker-end="url(#c3)" />
+                <text class="lbl" x="812" y="318">notes the call</text>
+                <path class="edge" d="M955 231 V389" marker-end="url(#c3)" />
+                <text class="lbl" x="962" y="318">payment</text>
+                <path class="edge" d="M1105 391 V343" marker-end="url(#c3)" />
+                <text class="lbl" x="1112" y="374">shows</text>
+              </svg>
+            </div>
+            <figcaption>
+              As soon as office marks an order delivered, the customer's balance
+              for it opens, with the due date from their payment terms. Cash and
+              walk-in sales are due the same day. Cancelled orders stop at step
+              2 and their DR is marked void, keeping its number.
+            </figcaption>
+          </figure>
+        </section>
+
+        <section>
+          <div class="sec-head">
+            <span class="eyebrow">The setup</span>
+            <h2>How it fits together</h2>
+          </div>
+          <figure>
+            <div class="scroll">
+              <svg
+                viewBox="0 0 820 220"
+                role="img"
+                aria-label="Phones and computers connect securely to one online system, which keeps all records in one database, sends reminders, and is backed up every night."
+              >
+                <defs>
+                  <marker
+                    id="c1"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path class="arrowhead" d="M0 0 L10 5 L0 10 z" />
+                  </marker>
+                </defs>
+                <rect
+                  class="box"
+                  x="20"
+                  y="80"
+                  width="200"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="36" y="105">Phones and computers</text>
+                <text class="s" x="36" y="123">reps, office, owner</text>
+                <path class="edge" d="M220 110 H318" marker-end="url(#c1)" />
+                <text class="lbl" x="230" y="100">secure login</text>
+                <rect
+                  class="box hot"
+                  x="320"
+                  y="70"
+                  width="210"
+                  height="80"
+                  rx="8"
+                />
+                <text class="t" x="338" y="103">Egg Booking System</text>
+                <text class="s" x="338" y="123">
+                  one website, works on phones
+                </text>
+                <rect
+                  class="box"
+                  x="620"
+                  y="20"
+                  width="180"
+                  height="50"
+                  rx="6"
+                />
+                <text class="t" x="636" y="41">Your records</text>
+                <text class="s" x="636" y="59">all in one place</text>
+                <rect
+                  class="box ghost"
+                  x="620"
+                  y="85"
+                  width="180"
+                  height="50"
+                  rx="6"
+                />
+                <text class="t" x="636" y="106">Reminders</text>
+                <text class="s" x="636" y="124">email, SMS or Viber</text>
+                <rect
+                  class="box"
+                  x="620"
+                  y="150"
+                  width="180"
+                  height="50"
+                  rx="6"
+                />
+                <text class="t" x="636" y="171">Nightly backup</text>
+                <text class="s" x="636" y="189">every night</text>
+                <path class="edge" d="M530 95 L618 45" marker-end="url(#c1)" />
+                <path class="edge" d="M530 110 H618" marker-end="url(#c1)" />
+                <path
+                  class="edge"
+                  d="M530 125 L618 175"
+                  marker-end="url(#c1)"
+                />
+              </svg>
+            </div>
+            <figcaption>
+              The system runs online, so it needs a data connection. It can be
+              added to a phone's home screen like an app. Your data can be
+              exported at any time.
+            </figcaption>
+          </figure>
+        </section>
+
+        <section>
+          <div class="sec-head">
+            <span class="eyebrow">Built-in rules</span>
+            <h2>What the system always protects</h2>
+          </div>
+          <div class="rules">
+            <div class="rule">
+              <h3>Reps see only their customers</h3>
+              <p>
+                A rep sees their own customers' orders, prices and balances.
+                Owner and office see everything.
+              </p>
+            </div>
+            <div class="rule">
+              <h3>DR numbers never skip or repeat</h3>
+              <p>
+                A cancelled DR keeps its number and records why it was
+                cancelled.
+              </p>
+            </div>
+            <div class="rule">
+              <h3>No silent changes</h3>
+              <p>
+                Money records are never edited or deleted. A correction is a new
+                entry showing who made it, when and why.
+              </p>
+            </div>
+            <div class="rule">
+              <h3>Price changes are flagged</h3>
+              <p>
+                If an order uses a different price from the customer's price
+                list, it is marked with who changed it.
+              </p>
+            </div>
+            <div class="rule">
+              <h3>Size and unit on every quantity</h3>
+              <p>
+                No free-typed sizes. Trays, 12's and pieces convert only through
+                set rates.
+              </p>
+            </div>
+            <div class="rule">
+              <h3>Philippine time and pesos</h3>
+              <p>"Today", due dates and days overdue all follow Manila time.</p>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="sec-head">
+            <span class="eyebrow">Next steps</span>
+            <h2>Still to agree with you</h2>
+            <p>
+              The system uses the default on the right until we decide together.
+            </p>
+          </div>
+          <ul class="todo">
+            <li>
+              <b>How should reminders be sent?</b
+              ><span>To be chosen: email, SMS or Viber</span>
+            </li>
+            <li>
+              <b>Are BIR invoices needed from the system?</b
+              ><span>Prints DRs; official invoice numbers are typed in</span>
+            </li>
+            <li>
+              <b>How do customers pay?</b
+              ><span
+                >Cash, cheque, bank transfer, GCash; oldest DR paid first</span
+              >
+            </li>
+            <li>
+              <b>How do deliveries run?</b
+              ><span>One daily list per delivery area</span>
+            </li>
+          </ul>
+          <div class="variant">
+            <div>
+              <h3>Walk-in sales</h3>
+              <p>
+                Office books the sale, prints the DR and marks it delivered on
+                the spot. Payment closes it straight away.
+              </p>
+            </div>
+            <div>
+              <h3>Moving over from the workbook</h3>
+              <p>
+                Customers, prices, open orders and unpaid balances are copied in
+                once before launch. After that, the workbook is retired.
+              </p>
+            </div>
+            <div>
+              <h3>Coming next: stock</h3>
+              <p>
+                Purchase orders to farms, receiving, and live stock on hand by
+                farm, size and unit, with low-stock alerts.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= TECHNICAL ================= -->
+      <div
+        class="panel"
+        id="technical"
+        role="tabpanel"
+        aria-labelledby="tab-technical"
+        hidden
+      >
+        <div class="sec-head">
+          <span class="eyebrow">v1 (E01–E05) · spine 1.0.0, 2026-12-04</span>
+          <p class="lede">
+            One NestJS API, one Next.js web app and one Postgres database on a
+            single droplet: what runs where, how the modules depend on each
+            other, the rules every module follows, and the order-to-cash flow at
+            system level.
+          </p>
+        </div>
+
+        <!-- ============ DEPLOYMENT ============ -->
+        <section>
+          <div class="sec-head">
+            <span class="eyebrow">Architecture · 1 of 2</span>
+            <h2>What runs where</h2>
+          </div>
+          <figure>
+            <div class="scroll">
+              <svg
+                viewBox="0 0 1100 420"
+                role="img"
+                aria-label="Users reach Caddy over HTTPS on one DigitalOcean droplet. Caddy routes pages to the Next.js web app and /api to the NestJS api. The api and the importer CLI write to Postgres, which is backed up nightly. The api sends alerts through one Notifier port."
+              >
+                <defs>
+                  <marker
+                    id="a1"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path class="arrowhead" d="M0 0 L10 5 L0 10 z" />
+                  </marker>
+                  <marker
+                    id="a1d"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path class="arrowhead dim" d="M0 0 L10 5 L0 10 z" />
+                  </marker>
+                  <marker
+                    id="a1h"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path class="arrowhead hot" d="M0 0 L10 5 L0 10 z" />
+                  </marker>
+                </defs>
+
+                <!-- users -->
+                <rect
+                  class="box"
+                  x="20"
+                  y="60"
+                  width="180"
+                  height="50"
+                  rx="6"
+                />
+                <text class="t" x="34" y="81">Sales rep · phone</text>
+                <text class="s" x="34" y="99">PWA, online-only</text>
+                <rect
+                  class="box"
+                  x="20"
+                  y="130"
+                  width="180"
+                  height="50"
+                  rx="6"
+                />
+                <text class="t" x="34" y="151">Office · desktop</text>
+                <text class="s" x="34" y="169">prints DRs in browser</text>
+                <rect
+                  class="box"
+                  x="20"
+                  y="200"
+                  width="180"
+                  height="50"
+                  rx="6"
+                />
+                <text class="t" x="34" y="221">Owner</text>
+                <text class="s" x="34" y="239">dashboard, reports</text>
+                <path class="edge" d="M200 85 L278 197" marker-end="url(#a1)" />
+                <path
+                  class="edge"
+                  d="M200 155 L278 203"
+                  marker-end="url(#a1)"
+                />
+                <path
+                  class="edge"
+                  d="M200 225 L278 210"
+                  marker-end="url(#a1)"
+                />
+                <text class="lbl" x="214" y="270">HTTPS</text>
+
+                <rect
+                  class="box"
+                  x="20"
+                  y="330"
+                  width="180"
+                  height="50"
+                  rx="6"
+                />
+                <text class="t" x="34" y="351">Client workbook</text>
+                <text class="s" x="34" y="369">V2 .xlsx, one-time</text>
+
+                <!-- droplet -->
+                <rect
+                  class="frame"
+                  x="250"
+                  y="30"
+                  width="640"
+                  height="370"
+                  rx="10"
+                />
+                <text class="phase" x="266" y="52">
+                  DigitalOcean droplet · Docker Compose
+                </text>
+
+                <rect
+                  class="box"
+                  x="280"
+                  y="175"
+                  width="120"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="296" y="200">Caddy</text>
+                <text class="s" x="296" y="218">auto-TLS</text>
+
+                <rect
+                  class="box"
+                  x="460"
+                  y="80"
+                  width="150"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="476" y="105">web</text>
+                <text class="s" x="476" y="123">Next.js 16</text>
+                <rect
+                  class="box hot"
+                  x="460"
+                  y="200"
+                  width="150"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="476" y="225">api</text>
+                <text class="s" x="476" y="243">NestJS 12 · /api</text>
+                <rect
+                  class="box"
+                  x="460"
+                  y="320"
+                  width="150"
+                  height="50"
+                  rx="6"
+                />
+                <text class="t" x="476" y="341">importer CLI</text>
+                <text class="s" x="476" y="359">packages/importer</text>
+
+                <rect
+                  class="box"
+                  x="690"
+                  y="200"
+                  width="160"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="706" y="225">Postgres 18</text>
+                <text class="s" x="706" y="243">one DB · @repo/db</text>
+                <rect
+                  class="box"
+                  x="690"
+                  y="320"
+                  width="160"
+                  height="50"
+                  rx="6"
+                />
+                <text class="t" x="706" y="341">Nightly backup</text>
+                <text class="s" x="706" y="359">pg_dump -F c</text>
+
+                <path
+                  class="edge"
+                  d="M400 198 H430 V110 H458"
+                  marker-end="url(#a1)"
+                />
+                <path
+                  class="edge"
+                  d="M400 212 H430 V230 H458"
+                  marker-end="url(#a1)"
+                />
+                <text class="lbl" x="436" y="98">pages</text>
+                <text class="lbl" x="420" y="252">/api</text>
+
+                <path class="edge" d="M610 230 H688" marker-end="url(#a1)" />
+                <text class="lbl" x="626" y="222">Prisma</text>
+                <path
+                  class="edge"
+                  d="M610 338 H660 V250 H688"
+                  marker-end="url(#a1)"
+                />
+                <text class="lbl" x="620" y="302">--commit</text>
+                <path class="edge" d="M200 355 H458" marker-end="url(#a1)" />
+                <text class="lbl" x="300" y="346">dry run, then commit</text>
+                <path class="edge" d="M770 260 V318" marker-end="url(#a1)" />
+                <text class="lbl" x="778" y="294">nightly</text>
+
+                <!-- outside right -->
+                <path
+                  class="edge hot"
+                  d="M610 214 H650 V110 H928"
+                  marker-end="url(#a1h)"
+                />
+                <text class="lbl hot" x="700" y="101">
+                  Notifier.send · cron Asia/Manila
+                </text>
+                <rect
+                  class="box ghost"
+                  x="930"
+                  y="85"
+                  width="155"
+                  height="50"
+                  rx="6"
+                />
+                <text class="t" x="944" y="106">Alert channel</text>
+                <text class="s" x="944" y="124">email/SMS/Viber TBD</text>
+
+                <rect
+                  class="box"
+                  x="930"
+                  y="190"
+                  width="155"
+                  height="50"
+                  rx="6"
+                />
+                <text class="t" x="944" y="211">GitHub Actions</text>
+                <text class="s" x="944" y="229">CI, images to GHCR</text>
+                <path
+                  class="edge dash"
+                  d="M930 215 H894"
+                  marker-end="url(#a1d)"
+                />
+
+                <rect
+                  class="box ghost"
+                  x="930"
+                  y="320"
+                  width="155"
+                  height="50"
+                  rx="6"
+                />
+                <text class="t" x="944" y="341">Off-droplet copy</text>
+                <text class="s" x="944" y="359">target TBD</text>
+                <path
+                  class="edge dash"
+                  d="M850 345 H928"
+                  marker-end="url(#a1d)"
+                />
+              </svg>
+            </div>
+            <figcaption>
+              Everything runs on one small droplet: under 10 users and under
+              1,000 orders a month need no cache, queue or second instance. The
+              importer runs outside the API process and is used before go-live
+              only. Dashed boxes are still open: alert channel (decided in E05)
+              and the off-droplet backup target (must be settled before
+              release).
+            </figcaption>
+          </figure>
+        </section>
+
+        <!-- ============ MODULES ============ -->
+        <section>
+          <div class="sec-head">
+            <span class="eyebrow">Architecture · 2 of 2</span>
+            <h2>Inside the api: modules and who calls whom</h2>
+            <p>
+              Modular monolith. Each module is the only writer of its own
+              tables; others go through its exported service. Arrows point at
+              dependencies, so nothing calls upward (orders never imports
+              receivables).
+            </p>
+          </div>
+          <figure>
+            <div class="scroll">
+              <svg
+                viewBox="0 0 1160 340"
+                role="img"
+                aria-label="Dependency chain from reports to receivables, dispatch, orders, pricing, customers and catalog. Recording a delivery outcome opens the receivable in the same database transaction. The importer loads customers, prices, open orders and opening balances. Stock and purchasing join in phase 2."
+              >
+                <defs>
+                  <marker
+                    id="a2"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path class="arrowhead" d="M0 0 L10 5 L0 10 z" />
+                  </marker>
+                  <marker
+                    id="a2d"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path class="arrowhead dim" d="M0 0 L10 5 L0 10 z" />
+                  </marker>
+                  <marker
+                    id="a2h"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path class="arrowhead hot" d="M0 0 L10 5 L0 10 z" />
+                  </marker>
+                </defs>
+
+                <!-- phase 2 -->
+                <rect
+                  class="box ghost"
+                  x="355"
+                  y="14"
+                  width="120"
+                  height="50"
+                  rx="6"
+                />
+                <text class="t" x="369" y="35">stock</text>
+                <text class="s" x="369" y="53">E07 · phase 2</text>
+                <rect
+                  class="box ghost"
+                  x="520"
+                  y="14"
+                  width="120"
+                  height="50"
+                  rx="6"
+                />
+                <text class="t" x="534" y="35">purchasing</text>
+                <text class="s" x="534" y="53">E06 · phase 2</text>
+                <path
+                  class="edge dash"
+                  d="M475 39 H518"
+                  marker-end="url(#a2d)"
+                />
+                <path
+                  class="edge dash"
+                  d="M415 64 V108"
+                  marker-end="url(#a2d)"
+                />
+                <text class="lbl" x="424" y="90">joins txn</text>
+
+                <!-- transaction frame -->
+                <rect
+                  class="frame hot"
+                  x="178"
+                  y="110"
+                  width="310"
+                  height="104"
+                  rx="10"
+                />
+                <text class="lbl hot" x="190" y="102">
+                  one Prisma transaction (AD-6)
+                </text>
+
+                <!-- chain -->
+                <rect
+                  class="box"
+                  x="25"
+                  y="140"
+                  width="120"
+                  height="56"
+                  rx="6"
+                />
+                <text class="t" x="39" y="163">reports</text>
+                <text class="s" x="39" y="181">+ alerts, export</text>
+                <rect
+                  class="box hot"
+                  x="190"
+                  y="140"
+                  width="120"
+                  height="56"
+                  rx="6"
+                />
+                <text class="t" x="204" y="163">receivables</text>
+                <text class="s" x="204" y="181">E04 · ledger</text>
+                <rect
+                  class="box hot"
+                  x="355"
+                  y="140"
+                  width="120"
+                  height="56"
+                  rx="6"
+                />
+                <text class="t" x="369" y="163">dispatch</text>
+                <text class="s" x="369" y="181">E03 · returns</text>
+                <rect
+                  class="box"
+                  x="520"
+                  y="140"
+                  width="120"
+                  height="56"
+                  rx="6"
+                />
+                <text class="t" x="534" y="163">orders</text>
+                <text class="s" x="534" y="181">E02 · DR counter</text>
+                <rect
+                  class="box"
+                  x="685"
+                  y="140"
+                  width="120"
+                  height="56"
+                  rx="6"
+                />
+                <text class="t" x="699" y="163">pricing</text>
+                <text class="s" x="699" y="181">price book</text>
+                <rect
+                  class="box"
+                  x="850"
+                  y="140"
+                  width="120"
+                  height="56"
+                  rx="6"
+                />
+                <text class="t" x="864" y="163">customers</text>
+                <text class="s" x="864" y="181">scopeForActor</text>
+                <rect
+                  class="box"
+                  x="1015"
+                  y="140"
+                  width="120"
+                  height="56"
+                  rx="6"
+                />
+                <text class="t" x="1029" y="163">catalog, users</text>
+                <text class="s" x="1029" y="181">lists, auth</text>
+
+                <path class="edge" d="M145 168 H188" marker-end="url(#a2)" />
+                <path class="edge" d="M310 175 H353" marker-end="url(#a2)" />
+                <path class="edge" d="M475 168 H518" marker-end="url(#a2)" />
+                <path class="edge" d="M640 168 H683" marker-end="url(#a2)" />
+                <path class="edge" d="M805 168 H848" marker-end="url(#a2)" />
+                <path class="edge" d="M970 168 H1013" marker-end="url(#a2)" />
+                <path
+                  class="edge hot"
+                  d="M372 140 V124 H250 V138"
+                  marker-end="url(#a2h)"
+                />
+                <text class="lbl hot" x="262" y="134">openForOrder</text>
+
+                <text class="lbl" x="166" y="214" text-anchor="middle">
+                  reads
+                </text>
+                <text class="lbl" x="331" y="230" text-anchor="middle">
+                  later returns
+                </text>
+                <text class="lbl" x="497" y="214" text-anchor="middle">
+                  transition()
+                </text>
+                <text class="lbl" x="662" y="214" text-anchor="middle">
+                  prices
+                </text>
+                <text class="lbl" x="827" y="214" text-anchor="middle">
+                  rep scope
+                </text>
+                <text class="lbl" x="992" y="214" text-anchor="middle">
+                  sizes, units
+                </text>
+
+                <!-- importer -->
+                <rect
+                  class="box"
+                  x="520"
+                  y="270"
+                  width="240"
+                  height="50"
+                  rx="6"
+                />
+                <text class="t" x="534" y="291">importer (CLI)</text>
+                <text class="s" x="534" y="309">
+                  idempotent loaders, dry run first
+                </text>
+                <path
+                  class="edge dash"
+                  d="M520 295 H250 V198"
+                  marker-end="url(#a2d)"
+                />
+                <path
+                  class="edge dash"
+                  d="M580 270 V198"
+                  marker-end="url(#a2d)"
+                />
+                <path
+                  class="edge dash"
+                  d="M745 270 V198"
+                  marker-end="url(#a2d)"
+                />
+                <path
+                  class="edge dash"
+                  d="M760 295 H910 V198"
+                  marker-end="url(#a2d)"
+                />
+                <text class="lbl" x="262" y="286">opening balances</text>
+                <text class="lbl" x="588" y="256">open orders</text>
+                <text class="lbl" x="753" y="256">prices</text>
+                <text class="lbl" x="918" y="256">customers</text>
+              </svg>
+            </div>
+            <figcaption>
+              The highlighted pair is the hop that matters: recording a
+              delivered or partial outcome opens exactly one receivable inside
+              the same transaction, so a delivered order can never be left
+              without one. No event bus or outbox. Stock posting joins that same
+              transaction in phase 2. <code>audit</code> sits beside all modules
+              and records every master-data change and booked-order edit.
+            </figcaption>
+          </figure>
+        </section>
+
+        <!-- ============ RULES ============ -->
+        <section>
+          <div class="sec-head">
+            <span class="eyebrow">Rules every module follows</span>
+            <h2>Decisions that shape the data</h2>
+          </div>
+          <div class="rules">
+            <div class="rule">
+              <span class="id">AD-3 · INV-1</span>
+              <h3>Reps see only their customers</h3>
+              <p>
+                Every customer-owned read goes through
+                <code>scopeForActor</code>. Each endpoint has a test proving a
+                second rep gets 404.
+              </p>
+            </div>
+            <div class="rule">
+              <span class="id">AD-4 · INV-3</span>
+              <h3>Money is append-only</h3>
+              <p>
+                Receivables, payments, returns are insert-only. Corrections post
+                a reversing row today. Balances are sums, never stored.
+              </p>
+            </div>
+            <div class="rule">
+              <span class="id">AD-5</span>
+              <h3>One owner of order status</h3>
+              <p>
+                Only <code>OrdersService.transition()</code> moves an order.
+                Lines editable only while booked.
+              </p>
+            </div>
+            <div class="rule">
+              <span class="id">AD-7 · INV-2</span>
+              <h3>DR numbers never skip</h3>
+              <p>
+                Locked counter row in the booking transaction. Cancelled orders
+                void their DR and keep the number.
+              </p>
+            </div>
+            <div class="rule">
+              <span class="id">AD-8 · INV-5</span>
+              <h3>Product is size × unit</h3>
+              <p>
+                Every quantity stores product, farm and an integer count. Units
+                convert only through set rates.
+              </p>
+            </div>
+            <div class="rule">
+              <span class="id">AD-9 · AD-12 · INV-7</span>
+              <h3>Manila dates, peso decimals</h3>
+              <p>
+                Business dates are Manila <code>date</code>; instants UTC. Money
+                is <code>numeric(12,2)</code>, sent as strings.
+              </p>
+            </div>
+            <div class="rule">
+              <span class="id">AD-13</span>
+              <h3>Retries never double-book</h3>
+              <p>
+                Orders and payments carry a client <code>idempotencyKey</code>;
+                a retry on weak mobile data returns the original.
+              </p>
+            </div>
+            <div class="rule">
+              <span class="id">AD-10</span>
+              <h3>One importer, three loads</h3>
+              <p>
+                Customers and prices (E01), open orders (E02), opening balances
+                (E04). Keyed on business identity, all-or-nothing.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ SWIMLANE ============ -->
+        <section>
+          <div class="sec-head">
+            <span class="eyebrow">User workflow</span>
+            <h2>Order to cash, by who does what</h2>
+            <p>
+              Journeys UJ-1 to UJ-4 joined into one path. People act in the top
+              three lanes; the bottom lane shows what the system records at each
+              step.
+            </p>
+          </div>
+          <div class="states" aria-label="Order states">
+            <span class="chip">booked</span><span class="sep">→</span>
+            <span class="chip">out for delivery</span><span class="sep">→</span>
+            <span class="chip end">delivered</span><span class="sep">or</span>
+            <span class="chip end">partially delivered</span
+            ><span class="sep">or</span>
+            <span class="chip">cancelled</span>
+          </div>
+          <figure>
+            <div class="scroll">
+              <svg
+                viewBox="0 0 1190 486"
+                role="img"
+                aria-label="Swimlane: the rep books an order and the system numbers the DR. Office prints the delivery list and DRs, then records outcomes; a delivered outcome opens a receivable in the same transaction. The system sends an overdue alert, the rep follows up and logs it, office records the payment oldest DR first, and the owner reads the dashboard and month-end reports."
+              >
+                <defs>
+                  <marker
+                    id="a3"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path class="arrowhead" d="M0 0 L10 5 L0 10 z" />
+                  </marker>
+                  <marker
+                    id="a3h"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path class="arrowhead hot" d="M0 0 L10 5 L0 10 z" />
+                  </marker>
+                </defs>
+
+                <!-- lanes -->
+                <rect class="lane-a" x="0" y="36" width="1180" height="110" />
+                <rect class="lane-b" x="0" y="146" width="1180" height="110" />
+                <rect class="lane-a" x="0" y="256" width="1180" height="110" />
+                <rect class="lane-b" x="0" y="366" width="1180" height="110" />
+                <line class="divider" x1="0" y1="146" x2="1180" y2="146" />
+                <line class="divider" x1="0" y1="256" x2="1180" y2="256" />
+                <line class="divider" x1="0" y1="366" x2="1180" y2="366" />
+                <text class="lane-name" x="14" y="88">Sales rep</text>
+                <text class="s" x="14" y="106">phone</text>
+                <text class="lane-name" x="14" y="198">Office staff</text>
+                <text class="s" x="14" y="216">desktop</text>
+                <text class="lane-name" x="14" y="308">Owner</text>
+                <text class="s" x="14" y="326">any device</text>
+                <text class="lane-name" x="14" y="418">System</text>
+                <text class="s" x="14" y="436">api + Postgres</text>
+
+                <!-- phases -->
+                <line class="divider" x1="125" y1="8" x2="125" y2="476" />
+                <line class="divider" x1="280" y1="8" x2="280" y2="476" />
+                <line class="divider" x1="580" y1="8" x2="580" y2="476" />
+                <line class="divider" x1="1030" y1="8" x2="1030" y2="476" />
+                <text class="phase" x="138" y="26">Book · E02</text>
+                <text class="phase" x="292" y="26">Dispatch · E03</text>
+                <text class="phase" x="592" y="26">Collect · E04, E05</text>
+                <text class="phase" x="1042" y="26">Review · E05</text>
+
+                <!-- rep -->
+                <rect
+                  class="box"
+                  x="140"
+                  y="61"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="152" y="86">Book order</text>
+                <text class="s" x="152" y="104">price from book</text>
+                <rect
+                  class="box"
+                  x="740"
+                  y="61"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="752" y="86">Follow up</text>
+                <text class="s" x="752" y="104">within 3 days</text>
+
+                <!-- office -->
+                <rect
+                  class="box"
+                  x="290"
+                  y="171"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="302" y="196">Print list, DRs</text>
+                <text class="s" x="302" y="214">morning, by area</text>
+                <rect
+                  class="box hot"
+                  x="440"
+                  y="171"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="452" y="196">Record outcome</text>
+                <text class="s" x="452" y="214">+ any returns</text>
+                <rect
+                  class="box"
+                  x="890"
+                  y="171"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="902" y="196">Record payment</text>
+                <text class="s" x="902" y="214">oldest DR first</text>
+
+                <!-- owner -->
+                <rect
+                  class="box"
+                  x="1040"
+                  y="281"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="1052" y="306">Dashboard</text>
+                <text class="s" x="1052" y="324">aging, month-end</text>
+
+                <!-- system -->
+                <rect
+                  class="box sys"
+                  x="140"
+                  y="391"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="152" y="416">DR numbered</text>
+                <text class="s" x="152" y="434">booked</text>
+                <rect
+                  class="box sys"
+                  x="290"
+                  y="391"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="302" y="416">Out for delivery</text>
+                <text class="s" x="302" y="434">transition()</text>
+                <rect
+                  class="box hot"
+                  x="440"
+                  y="391"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="452" y="416">Receivable opens</text>
+                <text class="s" x="452" y="434">due per terms</text>
+                <rect
+                  class="box sys"
+                  x="590"
+                  y="391"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="602" y="416">Overdue alert</text>
+                <text class="s" x="602" y="434">cron, Manila time</text>
+                <rect
+                  class="box sys"
+                  x="740"
+                  y="391"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="752" y="416">Follow-up logged</text>
+                <text class="s" x="752" y="434">timestamped</text>
+                <rect
+                  class="box sys"
+                  x="890"
+                  y="391"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="902" y="416">Balance drops</text>
+                <text class="s" x="902" y="434">allocation rows</text>
+                <rect
+                  class="box sys"
+                  x="1040"
+                  y="391"
+                  width="130"
+                  height="60"
+                  rx="6"
+                />
+                <text class="t" x="1052" y="416">Reports</text>
+                <text class="s" x="1052" y="434">closed by postedOn</text>
+
+                <!-- system chain -->
+                <path class="edge" d="M270 421 H288" marker-end="url(#a3)" />
+                <path class="edge" d="M420 421 H438" marker-end="url(#a3)" />
+                <path class="edge" d="M570 421 H588" marker-end="url(#a3)" />
+                <path class="edge" d="M720 421 H738" marker-end="url(#a3)" />
+                <path class="edge" d="M870 421 H888" marker-end="url(#a3)" />
+                <path class="edge" d="M1020 421 H1038" marker-end="url(#a3)" />
+
+                <!-- cross-lane -->
+                <path class="edge" d="M205 121 V389" marker-end="url(#a3)" />
+                <text class="lbl" x="212" y="200">submit,</text>
+                <text class="lbl" x="212" y="214">idempotent</text>
+                <path class="edge" d="M420 201 H438" marker-end="url(#a3)" />
+                <path class="edge" d="M355 231 V389" marker-end="url(#a3)" />
+                <text class="lbl" x="362" y="318">starts run</text>
+                <path
+                  class="edge hot"
+                  d="M505 231 V389"
+                  marker-end="url(#a3h)"
+                />
+                <text class="lbl hot" x="512" y="306">same</text>
+                <text class="lbl hot" x="512" y="320">transaction</text>
+                <path
+                  class="edge"
+                  d="M655 391 V91 H738"
+                  marker-end="url(#a3)"
+                />
+                <text class="lbl" x="662" y="138">alert sent</text>
+                <path class="edge" d="M805 121 V389" marker-end="url(#a3)" />
+                <text class="lbl" x="812" y="318">logs call</text>
+                <path class="edge" d="M955 231 V389" marker-end="url(#a3)" />
+                <text class="lbl" x="962" y="318">payment</text>
+                <path class="edge" d="M1105 391 V343" marker-end="url(#a3)" />
+                <text class="lbl" x="1112" y="374">reads</text>
+              </svg>
+            </div>
+            <figcaption>
+              Owner and office see every customer; a rep sees only their own.
+              Cancelled orders stop after dispatch and void their DR. Returns
+              found later reduce the receivable as separate credit rows.
+              Month-end reports select by the date a row was entered, so a
+              closed month never changes.
+            </figcaption>
+          </figure>
+
+          <div class="variant">
+            <div>
+              <h3>Walk-in sale (UJ-6)</h3>
+              <p>
+                Office books with channel walk-in and no rep, prints the DR,
+                marks it delivered on the spot. The receivable is due today and
+                the payment closes it at once.
+              </p>
+            </div>
+            <div>
+              <h3>Phase 2: stock (UJ-5)</h3>
+              <p>
+                Office receives farm deliveries against a purchase order. Stock
+                goes up on receipt and down on delivery, conversion, cracks and
+                returns, posted inside the same outcome transaction.
+              </p>
+            </div>
+            <div>
+              <h3>Before go-live</h3>
+              <p>
+                Ralph runs the importer: customers and prices, open orders (DRs
+                numbered above the workbook's highest), then unpaid balances as
+                opening receivables. No one books while it runs.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer>
+        Sources: arch-spine-egg-booking-system.md (1.0.0) and
+        prd-egg-booking-system.md (1.4.0). Markdown wins on conflict.
+      </footer>
+    </main>
+
+    <script>
+      (() => {
+        const tabs = [...document.querySelectorAll('[role="tab"]')];
+        const ids = tabs.map((t) => t.getAttribute("aria-controls"));
+        function show(id, focus) {
+          if (!ids.includes(id)) id = ids[0];
+          tabs.forEach((t) => {
+            const on = t.getAttribute("aria-controls") === id;
+            t.setAttribute("aria-selected", on);
+            t.tabIndex = on ? 0 : -1;
+            document.getElementById(t.getAttribute("aria-controls")).hidden =
+              !on;
+            if (on && focus) t.focus();
+          });
+        }
+        tabs.forEach((t, i) => {
+          t.addEventListener("click", () => {
+            const id = t.getAttribute("aria-controls");
+            history.replaceState(null, "", "#" + id);
+            show(id);
+          });
+          t.addEventListener("keydown", (e) => {
+            const d =
+              e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+            if (!d) return;
+            const n = tabs[(i + d + tabs.length) % tabs.length];
+            history.replaceState(
+              null,
+              "",
+              "#" + n.getAttribute("aria-controls"),
+            );
+            show(n.getAttribute("aria-controls"), true);
+          });
+        });
+        window.addEventListener("hashchange", () =>
+          show(location.hash.slice(1)),
+        );
+        show(location.hash.slice(1));
+      })();
+    </script>
+  </body>
+</html>

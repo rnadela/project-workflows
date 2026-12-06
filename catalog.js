@@ -6,6 +6,21 @@
 window.CATALOG = {
   projects: [
     {
+      id: "egg-booking",
+      name: "Egg Booking",
+      summary: "Egg Booking System, first release.",
+      docs: [
+        {
+          title: "How the egg booking system works",
+          path: "egg-booking/how-it-works/",
+          type: "Swimlane",
+          updated: "2026-12-06",
+          summary:
+            "Order to payment by who does each step, built-in rules and open decisions, plus a technical tab with the architecture.",
+        },
+      ],
+    },
+    {
       id: "solea",
       name: "Solea",
       summary: "Guest flow previews.",
