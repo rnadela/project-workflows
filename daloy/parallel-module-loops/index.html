@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Parallel Module Loops</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fff, #0b1726);
+        --ink: light-dark(#10223a, #e6eef7);
+        --mute: light-dark(#51627a, #9fb1c6);
+        --sky: light-dark(#4fb3e8, #1f6f9f);
+        --skyink: light-dark(#0a2a44, #eaf6ff);
+        --rule: light-dark(#d5dee8, #22364d);
+        --card: light-dark(#f6f9fc, #0f1f33);
+        --yellow: light-dark(#fff3c4, #3b3212);
+        --yline: light-dark(#d9b93c, #a88d2a);
+        --peach: light-dark(#ffe1d1, #45251a);
+        --pline: light-dark(#e07a4b, #d9774c);
+        --blue: light-dark(#d6ecfa, #173f5c);
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 Inter,
+          system-ui,
+          sans-serif;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Outfit, Inter, sans-serif;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1.15;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(30px, 5vw, 46px);
+      }
+      h2 {
+        font-size: clamp(22px, 3vw, 28px);
+        margin-bottom: 18px;
+      }
+      h3 {
+        font-size: 18px;
+        margin-bottom: 16px;
+      }
+      p {
+        margin: 0;
+      }
+      code {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 0.9em;
+        overflow-wrap: anywhere;
+      }
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding-inline: max(16px, 3vw);
+      }
+      header {
+        background: var(--sky);
+        color: var(--skyink);
+        padding-block: clamp(28px, 4vw, 52px);
+      }
+      header p {
+        font-size: 18px;
+        margin-top: 12px;
+        max-width: 65ch;
+      }
+      section {
+        padding-block: clamp(26px, 3.5vw, 44px);
+        border-bottom: 1px solid var(--rule);
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+        padding-top: 20px;
+        font-size: 14px;
+        color: var(--mute);
+      }
+      .legend i {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        margin-right: 7px;
+        vertical-align: -2px;
+      }
+      .box {
+        border: 1px solid var(--rule);
+        background: var(--card);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 15px;
+      }
+      .box b {
+        display: block;
+      }
+      .y {
+        background: var(--yellow);
+        border-color: var(--yline);
+      }
+      .p {
+        background: var(--peach);
+        border-color: var(--pline);
+      }
+      .note {
+        font-size: 14px;
+        color: var(--mute);
+      }
+      .flow {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 110px minmax(
+            0,
+            1.4fr
+          ) 110px minmax(0, 1fr);
+        align-items: center;
+      }
+      .mid {
+        height: 330px;
+        display: grid;
+        grid-template-rows: 110px 110px 110px;
+        align-items: center;
+      }
+      .flow svg {
+        display: block;
+        width: 110px;
+        height: 330px;
+      }
+      svg path {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 2;
+      }
+      svg .tip {
+        fill: var(--ink);
+        stroke: none;
+      }
+      svg text {
+        font:
+          13px Inter,
+          sans-serif;
+        fill: var(--mute);
+        text-anchor: middle;
+      }
+      .v {
+        display: none;
+      }
+      .four {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+      }
+      .panel {
+        border: 1px solid var(--rule);
+        border-radius: 12px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+      }
+      .panel .box {
+        text-align: center;
+        font-size: 14px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .down {
+        text-align: center;
+        line-height: 1;
+        padding-block: 8px;
+        font-size: 18px;
+      }
+      .down small {
+        font-size: 13px;
+        color: var(--mute);
+      }
+      .panel .note {
+        margin-top: 14px;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .steps code {
+        display: block;
+      }
+      .steps span {
+        display: block;
+        margin-top: 6px;
+        font-size: 14px;
+        color: var(--mute);
+      }
+      .end {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin-top: 18px;
+        align-items: start;
+      }
+      .end .note {
+        margin-top: 12px;
+      }
+      figure {
+        margin: 0;
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      figcaption {
+        padding: 8px 14px;
+        font-size: 14px;
+        background: var(--card);
+        border-bottom: 1px solid var(--rule);
+      }
+      .tui {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        padding: 12px;
+      }
+      .tui > div {
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        padding: 10px;
+        font:
+          13px/1.5 "JetBrains Mono",
+          ui-monospace,
+          monospace;
+      }
+      .tui p {
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+        padding: 4px 8px;
+        margin-top: 8px;
+      }
+      .tui .on {
+        background: var(--blue);
+      }
+      @media (max-width: 1000px) {
+        .four,
+        .steps {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 760px) {
+        .flow {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .flow svg {
+          display: none;
+        }
+        .v {
+          display: block;
+        }
+        .mid {
+          height: auto;
+          grid-template-rows: none;
+          gap: 12px;
+        }
+        .end {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 560px) {
+        .four,
+        .steps {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <h1>Two module loops, two copies of the ticket board</h1>
+        <p>
+          Each loop works on its own copy of the tickets. The two copies meet
+          only when both branches merge into main.
+        </p>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="legend">
+        <span><i class="y"></i>Exists in one worktree only</span
+        ><span><i class="p"></i>What goes wrong</span>
+      </div>
+      <section>
+        <h2>How a ticket's status travels</h2>
+        <div class="flow">
+          <div>
+            <div class="box"><b>main, before</b>H-1: ready<br />S-1: ready</div>
+            <p class="note" style="margin-top: 10px">
+              H-1: an HRIS ticket<br />S-1: a Hospitality ticket
+            </p>
+          </div>
+          <div class="down v">↓ <small>copy</small></div>
+          <svg viewBox="0 0 110 330" aria-hidden="true">
+            <path d="M6 165H50V55H96M50 165V275H96" />
+            <path class="tip" d="M94 49l10 6-10 6zM94 269l10 6-10 6z" />
+            <text x="76" y="45">copy</text>
+            <text x="76" y="295">copy</text>
+          </svg>
+          <div class="mid">
+            <div class="box y">
+              <b>HRIS loop's copy (loop/hris)</b>H-1: done ✓<br />S-1: ready,
+              out of date
+            </div>
+            <p class="note">
+              Each loop ticks only its own copy. It can't see the other loop's
+              tick yet.
+            </p>
+            <div class="box y">
+              <b>Hospitality loop's copy (loop/hospitality)</b>H-1: ready, out
+              of date<br />S-1: done ✓
+            </div>
+          </div>
+          <div class="down v">↓ <small>merge</small></div>
+          <svg viewBox="0 0 110 330" aria-hidden="true">
+            <path d="M6 55H56V165H96M6 275H56V165" />
+            <path class="tip" d="M94 159l10 6-10 6z" />
+            <text x="31" y="45">merge</text>
+            <text x="31" y="295">merge</text>
+          </svg>
+          <div class="box">
+            <b>main, after both merge</b>H-1: done ✓<br />S-1: done ✓
+          </div>
+        </div>
+      </section>
+      <section>
+        <h2>What to know when two loops run</h2>
+        <div class="four">
+          <div class="panel">
+            <h3>1 · Each worktree picks its initiative</h3>
+            <div class="box" style="background: none">
+              <code>config.toml</code> (in git, shared)<br />initiative-hospitality
+            </div>
+            <div class="box y" style="margin-top: 12px">
+              <code>config.user.toml</code> (this worktree only)<br />initiative-daloy
+            </div>
+            <div class="down">↓</div>
+            <div class="box">HRIS loop works on initiative-daloy tickets</div>
+            <p class="note">
+              The worktree's own file wins over the shared one, so each loop
+              reads its own initiative.
+            </p>
+          </div>
+          <div class="panel">
+            <h3>2 · One initiative, two loops: conflicts</h3>
+            <div class="pair">
+              <div class="box">Hospitality loop</div>
+              <div class="box">Dining loop</div>
+            </div>
+            <div class="pair down"><span>↓</span><span>↓</span></div>
+            <div class="box p">
+              Both edit <code>deferred-work.md</code> and the same epic files
+            </div>
+            <div class="down">↓</div>
+            <div class="box p"><b>Merge conflict</b></div>
+            <p class="note">
+              Fix: give each loop its own epics with <code>--epic</code>, or its
+              own initiative.
+            </p>
+          </div>
+          <div class="panel">
+            <h3>3 · Waiting across loops lags</h3>
+            <div class="box y">
+              HRIS ticket H-1: done<br />(only on loop/hris)
+            </div>
+            <div class="down">⇣ <small>not seen until merge</small></div>
+            <div class="box p">
+              Hospitality ticket S-2 waits on H-1, still sees H-1 as not done
+            </div>
+            <p class="note">
+              Fix: merge often, or keep tickets that wait on the other module
+              out of parallel runs.
+            </p>
+          </div>
+          <div class="panel">
+            <h3>4 · One command, per-module checks</h3>
+            <div class="box">
+              <code>policy.toml</code> (in git, shared)<br />every loop runs
+              <code>loop-verify.sh</code>
+            </div>
+            <div class="pair down"><span>↓</span><span>↓</span></div>
+            <div class="pair">
+              <div class="box y">
+                <b>HRIS</b>module file: hris<br />Port 4149
+              </div>
+              <div class="box y">
+                <b>Hospitality</b>module file: hospitality<br />Port 4147
+              </div>
+            </div>
+            <p class="note">
+              The script reads a small file that isn't in git, so each loop
+              checks only its own module, on its own Postgres.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section style="border: 0">
+        <h2>
+          Running the loops: one short command for each step (<code
+            >pnpm loops</code
+          >)
+        </h2>
+        <ol class="steps">
+          <li class="box">
+            <b>1 · Once per module</b><code>pnpm loops add hris</code
+            ><code>pnpm loops add hospitality</code
+            ><span>Makes the worktree and its settings</span>
+          </li>
+          <li class="box">
+            <b>2 · Start each loop</b><code>pnpm loops run hris</code
+            ><code>pnpm loops run hospitality</code
+            ><span>Picks the module's epic for you</span>
+          </li>
+          <li class="box">
+            <b>3 · Watch both</b><code>pnpm loops</code
+            ><span
+              >One window, a TUI per loop (again: back to the same window)</span
+            >
+          </li>
+          <li class="box">
+            <b>4 · Quick check, no TUI</b><code>pnpm loops status</code
+            ><span>Every loop's status, one block each</span>
+          </li>
+        </ol>
+        <div class="end">
+          <div>
+            <div class="box">
+              <b>5 · When stories are done</b>Merge loop/hris and
+              loop/hospitality into main. The full checks run there, and main
+              shows both loops' statuses.
+            </div>
+            <p class="note">
+              No paths to type: the script finds every worktree on a
+              <code>loop/*</code> branch. Run it from any checkout.
+            </p>
+          </div>
+          <figure>
+            <figcaption>
+              What <code>pnpm loops</code> opens: tmux window
+              <code>daloy-loops</code>
+            </figcaption>
+            <div class="tui">
+              <div>
+                loop/hris · TUI
+                <p>H-7 · in review</p>
+                <p>H-8 · queued</p>
+              </div>
+              <div>
+                loop/hospitality · TUI
+                <p class="on">S-4 · building</p>
+                <p>S-5 · queued</p>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

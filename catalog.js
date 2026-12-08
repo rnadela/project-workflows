@@ -11,6 +11,14 @@ window.CATALOG = {
       summary: "Architecture decisions.",
       docs: [
         {
+          title: "Parallel module loops",
+          path: "daloy/parallel-module-loops/",
+          type: "Flow map",
+          updated: "2026-12-09",
+          summary:
+            "How two module loops run side by side: ticket status across worktrees, what can go wrong, and the commands to run them.",
+        },
+        {
           title: "Daloy module split",
           path: "daloy/module-split/",
           type: "Decision record",
