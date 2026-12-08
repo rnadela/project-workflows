@@ -460,6 +460,58 @@
         white-space: nowrap;
         font-variant-numeric: tabular-nums;
       }
+      .subs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+      .layer {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 14px;
+        border-top: 1px solid var(--rule);
+        padding-top: 8px;
+        margin-top: 10px;
+      }
+      .layer span {
+        color: var(--mute);
+      }
+      .layer b {
+        font-weight: 600;
+        text-align: right;
+      }
+      .layer .yes {
+        color: var(--ok);
+      }
+      .layer .no {
+        color: var(--bad);
+      }
+      .layer .mute {
+        color: var(--mute);
+        font-weight: 500;
+      }
+      .verdict {
+        margin-top: 12px;
+        font:
+          600 16px Outfit,
+          sans-serif;
+        border-radius: 8px;
+        padding: 8px 12px;
+      }
+      .verdict.ok {
+        background: color-mix(in srgb, var(--ok) 14%, transparent);
+        color: var(--ok);
+      }
+      .verdict.warn {
+        background: var(--orsoft);
+        color: var(--ink);
+      }
+      .verdict.bad {
+        background: color-mix(in srgb, var(--bad) 12%, transparent);
+        color: var(--bad);
+      }
       .find {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -490,7 +542,8 @@
       @media (max-width: 900px) {
         .topgrid,
         .catalog,
-        .two {
+        .two,
+        .subs {
           grid-template-columns: minmax(0, 1fr);
         }
         .pipe {
@@ -581,7 +634,7 @@
           <div>
             <b>158</b><span>applied migrations kept, none renamed</span>
           </div>
-          <div><b>5 / 5</b><span>prototype tests passed</span></div>
+          <div><b>6 / 6</b><span>prototype tests passed</span></div>
         </div>
       </div>
     </header>
@@ -624,12 +677,15 @@
           <div class="box">
             <h3>Solea on-prem</h3>
             <div class="chips">
-              <span class="chip c">core</span><span class="chip">hris</span
-              ><span class="chip">hospitality</span>
+              <span class="chip c">core</span
+              ><span class="chip">hospitality</span
+              ><span class="chip">hospitality-dining</span
+              ><span class="chip auto">hris (installed, unlicensed)</span>
             </div>
             <div class="note">
-              Set in <code>/opt/daloy/instance.env</code>, never overwritten by
-              a deploy. Assumed to use both modules: to confirm.
+              Uses Hospitality today. HRIS stays installed because its database
+              already has the tables; it goes live with a licence change once
+              the contract is settled, with no deploy.
             </div>
           </div>
           <div class="box">
@@ -739,6 +795,92 @@ packages/db/prisma/
               role="img"
               aria-label="Dependency graph: hris, hospitality and demo-acc depend on Core; demo-pay depends on demo-acc; an hris to demo-acc edge is refused"
             ></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band sec">
+      <div class="wrap">
+        <h2>Sub-modules: installed per client, then licensed</h2>
+        <p>
+          A heavy sub-module becomes a child module that requires its parent.
+          Dining is the first: <code>hospitality-dining</code> holds 27 models,
+          13 migrations and 91 API files. Installing it decides whether the code
+          and tables exist. The Feature licence
+          <code>hospitality:dining</code> still switches it on or off with no
+          deploy. Light sub-modules such as <code>room-ops</code> stay Features
+          inside the parent.
+        </p>
+        <div class="subs">
+          <div class="box">
+            <h3>Client A</h3>
+            <div class="chips">
+              <span class="chip c">core</span><span class="chip">hris</span
+              ><span class="chip">hospitality</span
+              ><span class="chip">hospitality-dining</span>
+            </div>
+            <div class="layer">
+              <span>Installed</span><b class="yes">dining code and 27 tables</b>
+            </div>
+            <div class="layer">
+              <span>Licence</span><b class="yes">hospitality:dining on</b>
+            </div>
+            <div class="verdict ok">GET kitchens → 200</div>
+          </div>
+          <div class="box">
+            <h3>Client A′ (same build)</h3>
+            <div class="chips">
+              <span class="chip c">core</span><span class="chip">hris</span
+              ><span class="chip">hospitality</span
+              ><span class="chip">hospitality-dining</span>
+            </div>
+            <div class="layer">
+              <span>Installed</span><b class="yes">dining code and 27 tables</b>
+            </div>
+            <div class="layer">
+              <span>Licence</span><b class="no">hospitality:dining off</b>
+            </div>
+            <div class="verdict warn">403 FEATURE_DISABLED, rows kept</div>
+          </div>
+          <div class="box">
+            <h3>Client B</h3>
+            <div class="chips">
+              <span class="chip c">core</span><span class="chip">hris</span
+              ><span class="chip">hospitality</span
+              ><span class="chip off">hospitality-dining</span>
+            </div>
+            <div class="layer">
+              <span>Installed</span
+              ><b class="no">no dining code, 0 dining tables</b>
+            </div>
+            <div class="layer">
+              <span>Licence</span><b class="mute">on or off, no effect</b>
+            </div>
+            <div class="verdict bad">GET kitchens → 404</div>
+          </div>
+        </div>
+        <div class="two" style="margin-top: 22px">
+          <div>
+            <h3>The parent never reaches into the child</h3>
+            <p>
+              Core Hospitality used to read restaurants through
+              <code>Establishment.restaurant</code>, a link that exists only
+              when dining is installed. It now asks an
+              <code>EstablishmentVenueRegistry</code>, which dining fills at
+              startup. Without dining, the registry answers nothing: hours list
+              no restaurants, and a restaurant id is a 404.
+            </p>
+          </div>
+          <div>
+            <h3>Mixed old migrations are split in place</h3>
+            <p>
+              Two applied migrations mixed core and dining changes. Each keeps
+              its core half. The dining half became a new migration one second
+              later, guarded with <code>IF NOT EXISTS</code>. A database
+              migrated by <code>main</code> applied both halves as no-ops; a
+              fresh client B never sees them.
+            </p>
           </div>
         </div>
       </div>
@@ -941,9 +1083,9 @@ model Org {
 
     <section class="band sec">
       <div class="wrap">
-        <h2>Prototype: all five tests passed</h2>
+        <h2>Prototype: all six tests passed</h2>
         <p>
-          Run on 2026-12-08 on branch
+          Tests 1–5 ran on 2026-12-08 and test 6 on 2026-12-09, on branch
           <code>spike/module-split</code> (throwaway, not for merge), against a
           throwaway Postgres 16 on port 4149.
         </p>
@@ -1007,6 +1149,17 @@ model Org {
                 </td>
                 <td data-l="Result" class="pass">Pass</td>
               </tr>
+              <tr>
+                <td data-l="#">6</td>
+                <td data-l="Test">Sub-module per client</td>
+                <td data-l="What happened">
+                  A: 200 licensed, 403 with the licence off, rows kept. B: 0
+                  dining tables, 404 even with the licence on, core Hospitality
+                  still 200. B added dining later with no new drift. The
+                  existing dining suite passed 25 of 25 on A's build.
+                </td>
+                <td data-l="Result" class="pass">Pass</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -1055,6 +1208,10 @@ model Org {
                 <code>DatabaseClient</code> named every Hospitality table. It
                 now keeps only the tables the composed client has.
               </li>
+              <li>
+                Core Hospitality read restaurants through a dining-only link. It
+                now asks a venue registry that dining fills.
+              </li>
             </ul>
           </div>
           <div>
@@ -1067,6 +1224,10 @@ model Org {
               <li>
                 The move of <code>api/</code> and <code>web/</code> into
                 packages, and two real bmad-loop runs side by side.
+              </li>
+              <li>
+                The dining jest specs (not moved), and the 409 for licensing a
+                sub-module that is not installed.
               </li>
             </ul>
           </div>
@@ -1100,9 +1261,8 @@ model Org {
           <h2>Open before sign-off</h2>
           <ul>
             <li>
-              Does Solea use both HRIS and Hospitality? If it is
-              Hospitality-only, the split removes tables there, and that needs
-              its own cutover plan.
+              Untested: a live database deploying a smaller set than it has
+              applied. Solea no longer needs this.
             </li>
             <li>
               Does any client contract require a removed module's data to be
