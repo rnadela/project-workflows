@@ -4,6 +4,7 @@ Client-facing workflow pages, one folder per project. Served at https://docs.ral
 
 | Project     | Page                                                                                       |
 | ----------- | ------------------------------------------------------------------------------------------ |
+| Daloy       | [Daloy module split](https://docs.ralphnadela.com/daloy/module-split/)                     |
 | Egg Booking | [How the egg booking system works](https://docs.ralphnadela.com/egg-booking/how-it-works/) |
 | Solea       | [Guest flow map](https://docs.ralphnadela.com/solea/guest-flow/)                           |
 

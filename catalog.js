@@ -6,6 +6,21 @@
 window.CATALOG = {
   projects: [
     {
+      id: "daloy",
+      name: "Daloy",
+      summary: "Architecture decisions.",
+      docs: [
+        {
+          title: "Daloy module split",
+          path: "daloy/module-split/",
+          type: "Decision record",
+          updated: "2026-12-09",
+          summary:
+            "Proposal for each Daloy instance to build only the modules it installs: how it works, prototype results, costs and open questions.",
+        },
+      ],
+    },
+    {
       id: "egg-booking",
       name: "Egg Booking",
       summary: "Egg Booking System, first release.",

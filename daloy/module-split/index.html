@@ -1,0 +1,1222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Daloy Module Split</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      pre {
+        margin: 0;
+      }
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#ffffff, #0b1726);
+        --ink: light-dark(#10223a, #e6eef7);
+        --mute: light-dark(#51627a, #9fb1c6);
+        --sky: light-dark(#4fb3e8, #1f6f9f);
+        --skyink: light-dark(#0a2a44, #eaf6ff);
+        --skysoft: light-dark(#e6f4fc, #12273b);
+        --or: #ff7a1a;
+        --orsoft: light-dark(#fff0e4, #3a2414);
+        --rule: light-dark(#d5dee8, #22364d);
+        --card: light-dark(#f6f9fc, #0f1f33);
+        --ok: light-dark(#1d8a52, #4cc98a);
+        --bad: light-dark(#c8341b, #ff7b63);
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 Inter,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Outfit, Inter, sans-serif;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.08;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(32px, 5vw, 50px);
+      }
+      h2 {
+        font-size: clamp(24px, 3vw, 32px);
+        margin-bottom: 10px;
+      }
+      h3 {
+        font-size: 19px;
+        margin-bottom: 6px;
+      }
+      p {
+        margin: 0 0 12px;
+        max-width: 68ch;
+      }
+      code,
+      .mono {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 0.86em;
+        overflow-wrap: anywhere;
+      }
+      .band {
+        padding-block: clamp(28px, 4vw, 60px);
+        padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
+        padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
+      }
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      .top {
+        background: var(--sky);
+        color: var(--skyink);
+        margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+        padding-top: calc(
+          env(safe-area-inset-top, 0px) + clamp(28px, 4vw, 56px)
+        );
+      }
+      .topgrid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: clamp(20px, 4vw, 56px);
+        align-items: end;
+      }
+      .lede {
+        font-size: 18px;
+        margin-top: 14px;
+        max-width: 60ch;
+      }
+      .status {
+        display: inline-block;
+        font-weight: 600;
+        font-size: 14px;
+        background: var(--bg);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 4px 12px;
+        margin-bottom: 16px;
+      }
+      .figs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2px;
+        background: color-mix(in srgb, var(--skyink) 18%, transparent);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .figs div {
+        background: var(--sky);
+        padding: 14px 16px;
+      }
+      .figs b {
+        display: block;
+        font:
+          600 clamp(28px, 3.6vw, 40px)/1 Outfit,
+          sans-serif;
+        white-space: nowrap;
+      }
+      .figs span {
+        font-size: 14px;
+      }
+      .hero {
+        padding-top: 28px;
+      }
+      .plate {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 12px;
+        padding: clamp(16px, 2.4vw, 28px);
+      }
+      .catalog {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: clamp(16px, 3vw, 40px);
+        align-items: stretch;
+      }
+      .slots {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 12px;
+      }
+      .slot {
+        aspect-ratio: 1;
+        border-radius: 6px;
+        border: 1px dashed var(--rule);
+        display: grid;
+        place-items: center;
+        font-size: 11px;
+        color: var(--mute);
+        overflow: hidden;
+        text-align: center;
+        line-height: 1.1;
+        padding: 2px;
+      }
+      .slot.on {
+        border: none;
+        background: var(--ink);
+        color: var(--bg);
+        font-weight: 600;
+      }
+      .slot.stub {
+        border: 1.5px solid var(--ink);
+        color: var(--ink);
+        font-weight: 500;
+      }
+      .slot.core {
+        grid-column: 1/-1;
+        aspect-ratio: auto;
+        padding: 8px;
+        border: none;
+        background: var(--sky);
+        color: var(--skyink);
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--mute);
+      }
+      .legend i {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        vertical-align: -1px;
+        margin-right: 6px;
+      }
+      .inst {
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+      .box {
+        border: 1px solid var(--rule);
+        background: var(--bg);
+        border-radius: 10px;
+        padding: 12px 14px;
+      }
+      .box h3 {
+        font-size: 16px;
+        margin: 0 0 6px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        font-size: 13px;
+        border-radius: 999px;
+        padding: 2px 10px;
+        background: var(--skysoft);
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .chip.c {
+        background: var(--sky);
+        color: var(--skyink);
+      }
+      .chip.auto {
+        background: var(--orsoft);
+        outline: 1px solid var(--or);
+      }
+      .chip.off {
+        background: none;
+        color: var(--mute);
+        text-decoration: line-through;
+      }
+      .note {
+        font-size: 13px;
+        color: var(--mute);
+        margin-top: 6px;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: clamp(18px, 3vw, 44px);
+        align-items: start;
+      }
+      .sec {
+        border-top: 1px solid var(--rule);
+      }
+      .tree {
+        font:
+          14px/1.7 "JetBrains Mono",
+          ui-monospace,
+          monospace;
+        background: var(--bg);
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        padding: 14px 16px;
+        white-space: pre;
+        overflow-x: auto;
+      }
+      .tree .k {
+        color: var(--mute);
+      }
+      .tree .hi {
+        color: var(--or);
+        font-weight: 500;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      .fig {
+        position: relative;
+        min-height: 300px;
+      }
+      .fig > svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      svg text {
+        font:
+          14px Inter,
+          sans-serif;
+        fill: var(--ink);
+        paint-order: stroke;
+        stroke: var(--card);
+        stroke-width: 4px;
+      }
+      .pipe {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0;
+        margin-top: 14px;
+      }
+      .step {
+        position: relative;
+        padding: 14px 14px 14px 0;
+      }
+      .step .n {
+        font:
+          600 13px Outfit,
+          sans-serif;
+        color: var(--or);
+      }
+      .step h3 {
+        font-size: 16px;
+      }
+      .step p {
+        font-size: 14px;
+        color: var(--mute);
+        margin: 0;
+      }
+      .step::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 14px;
+        top: 0;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--sky);
+      }
+      .step:last-child::after {
+        background: var(--or);
+      }
+      .inject {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 16px;
+      }
+      .code {
+        font:
+          13px/1.6 "JetBrains Mono",
+          ui-monospace,
+          monospace;
+        background: var(--bg);
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        padding: 12px 14px;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      .code .add {
+        background: var(--orsoft);
+      }
+      .code .dim {
+        color: var(--mute);
+      }
+      .lanes {
+        display: grid;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .lane {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: 12px;
+        align-items: center;
+      }
+      .lane b {
+        font:
+          600 15px Outfit,
+          sans-serif;
+      }
+      .track {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .tk {
+        font-size: 13px;
+        border-radius: 6px;
+        padding: 5px 9px;
+        background: var(--skysoft);
+        white-space: nowrap;
+      }
+      .tk.m {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .tk.c {
+        background: var(--orsoft);
+        outline: 1px solid var(--or);
+      }
+      .arrow {
+        color: var(--mute);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+      }
+      th {
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--mute);
+      }
+      td.pass {
+        color: var(--ok);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .bars {
+        display: grid;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .bar {
+        display: grid;
+        grid-template-columns: 90px minmax(0, 1fr) 120px;
+        gap: 10px;
+        align-items: center;
+        font-size: 14px;
+      }
+      .bar .t {
+        height: 16px;
+        border-radius: 3px;
+        background: var(--sky);
+      }
+      .bar .t.o {
+        background: var(--or);
+      }
+      .bar .v {
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .find {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .find .box p {
+        font-size: 14px;
+        margin: 0;
+      }
+      .find .box b {
+        font:
+          600 26px Outfit,
+          sans-serif;
+        display: block;
+        margin-bottom: 4px;
+      }
+      ul {
+        margin: 0;
+        padding-left: 20px;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+      .foot {
+        font-size: 13px;
+        color: var(--mute);
+      }
+      @media (max-width: 900px) {
+        .topgrid,
+        .catalog,
+        .two {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .pipe {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .find {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 600px) {
+        .slots {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+        .inject {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .pipe {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .lane {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        table {
+          font-size: 13px;
+        }
+        th,
+        td {
+          padding: 6px 4px;
+        }
+        .stack thead {
+          display: none;
+        }
+        .stack tr {
+          display: grid;
+          padding-block: 10px;
+          border-bottom: 1px solid var(--rule);
+        }
+        .stack td {
+          border: none;
+          display: flex;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 3px 0;
+        }
+        .stack td::before {
+          content: attr(data-l);
+          color: var(--mute);
+          font-weight: 500;
+        }
+        .bar {
+          grid-template-columns: 70px minmax(0, 1fr) 92px;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .slot.on,
+        .slot.stub {
+          transition: transform 0.2s;
+        }
+        .slot.on:hover {
+          transform: scale(1.08);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="band top">
+      <div class="wrap topgrid">
+        <div>
+          <span class="status"
+            >Proposed · prototype passed · awaiting Ralph's sign-off</span
+          >
+          <h1>One repo, one install set per instance</h1>
+          <p class="lede">
+            Each Daloy instance builds only the modules it installs: their code,
+            their tables, their migrations. The licence stays as the per-org
+            switch inside that set. Modules may depend on each other, but only
+            along declared edges, so the catalog can grow to 40–50 modules
+            without every client carrying all of them.
+          </p>
+        </div>
+        <div class="figs" aria-label="Key figures">
+          <div>
+            <b>0</b><span>Hospitality tables in the HRIS-only database</span>
+          </div>
+          <div>
+            <b>0</b><span>merge conflicts from two parallel loops</span>
+          </div>
+          <div>
+            <b>158</b><span>applied migrations kept, none renamed</span>
+          </div>
+          <div><b>5 / 5</b><span>prototype tests passed</span></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="band hero">
+      <div class="wrap plate catalog">
+        <div>
+          <h2>The catalog grows; each client takes only its set</h2>
+          <p>
+            Core is always present. Each slot below is a module package in the
+            one repo. An instance names its set in <code>DALOY_MODULES</code>,
+            and the build adds every module those modules require.
+          </p>
+          <div
+            class="slots"
+            id="slots"
+            aria-label="Module catalog, 50 slots"
+          ></div>
+          <div class="legend">
+            <span><i style="background: var(--ink)"></i>shipped module</span
+            ><span
+              ><i style="border: 1.5px solid var(--ink)"></i>spike stub</span
+            ><span
+              ><i style="border: 1px dashed var(--rule)"></i>future module</span
+            >
+          </div>
+        </div>
+        <div class="inst">
+          <div class="box">
+            <h3>Mac demo</h3>
+            <div class="chips">
+              <span class="chip c">core</span><span class="chip">hris</span
+              ><span class="chip">hospitality</span>
+            </div>
+            <div class="note">
+              <code>DALOY_MODULES=hris,hospitality</code> in
+              <code>infra/selfhost</code>
+            </div>
+          </div>
+          <div class="box">
+            <h3>Solea on-prem</h3>
+            <div class="chips">
+              <span class="chip c">core</span><span class="chip">hris</span
+              ><span class="chip">hospitality</span>
+            </div>
+            <div class="note">
+              Set in <code>/opt/daloy/instance.env</code>, never overwritten by
+              a deploy. Assumed to use both modules: to confirm.
+            </div>
+          </div>
+          <div class="box">
+            <h3>Future HRIS-only client</h3>
+            <div class="chips">
+              <span class="chip c">core</span><span class="chip">hris</span
+              ><span class="chip off">hospitality</span>
+            </div>
+            <div class="note">
+              No Hospitality code in the image and no
+              <code>hospitality_*</code> tables. Proven in test 1.
+            </div>
+          </div>
+          <div class="box">
+            <h3>Future payroll client</h3>
+            <div class="chips">
+              <span class="chip c">core</span><span class="chip">hris</span
+              ><span class="chip">demo-pay</span
+              ><span class="chip auto">demo-acc (required)</span>
+            </div>
+            <div class="note">
+              Asked for <code>hris,demo-pay</code>; the build pulled in
+              <code>demo-acc</code>. Proven in test 5.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band sec">
+      <div class="wrap two">
+        <div>
+          <h2>A module is a package with a manifest</h2>
+          <p>
+            At 40–50 modules, module edges have to be real package edges.
+            Builds, verify and each loop's scope then follow them. Today's
+            <code>hris</code> and <code>hospitality</code> move here once, while
+            there are only two.
+          </p>
+          <p>
+            <code>back-relations.part</code> exists because Prisma needs both
+            sides of a relation. Without it, every new model with an
+            <code>orgId</code> would edit Core's <code>Org</code>, and two loops
+            would conflict there. The module declares the fields it adds to
+            models it points at, and compose merges them in.
+          </p>
+          <p class="note">
+            The spike moved schema and migrations into
+            <code>modules/&lt;id&gt;/</code>. Moving <code>api/</code> and
+            <code>web/</code> there is mechanical and not yet done.
+          </p>
+        </div>
+        <pre class="tree" aria-label="Module folder layout">modules/
+  demo-pay/
+    <span class="hi">module.json</span>          <span class="k">{ "id": "demo-pay", "requires": ["demo-acc"] }</span>
+    api/                 <span class="k">Nest module + optional demo-pay.bootstrap.ts</span>
+    web/                 <span class="k">Next.js routes, mounted only when installed</span>
+    schema/
+      demo-pay.prisma    <span class="k">its own models</span>
+      <span class="hi">back-relations.part</span>  <span class="k">Org demoPayRuns DemoPayRun[]</span>
+                         <span class="k">DemoAccLedger payRuns DemoPayRun[]</span>
+    migrations/
+      20270112090300_demo_pay_run/
+packages/db/prisma/
+  schema/core.prisma     <span class="k">15 Core models, no module fields</span>
+  migrations/            <span class="k">22 Core migrations</span>
+  .composed/             <span class="k">gitignored, rebuilt per install set</span></pre>
+      </div>
+    </section>
+
+    <section class="band sec">
+      <div class="wrap two">
+        <div>
+          <h2>Modules depend on modules only along declared edges</h2>
+          <p>
+            This relaxes AD-2, which banned every module-to-module link. An ERP
+            can't keep that ban: payroll posts to accounting, and point of sale
+            draws on inventory. A module may import, and point foreign keys at,
+            Core and the modules in its <code>requires</code> closure. Nothing
+            else.
+          </p>
+          <ul>
+            <li>
+              <b>Compose</b> rejects a schema reference outside the closure, and
+              rejects a dependency cycle.
+            </li>
+            <li>
+              <b>Import lint</b> rejects code imports outside the closure, and
+              any Core import of a module.
+            </li>
+            <li>
+              <b>Install</b> closes over <code>requires</code>. You can't remove
+              a module while an installed module requires it.
+            </li>
+            <li>
+              Reads across modules with no declared edge still go through Core
+              facts (AD-10).
+            </li>
+          </ul>
+        </div>
+        <div class="plate">
+          <div class="scroll">
+            <div
+              class="fig"
+              id="graph"
+              style="min-width: 520px; min-height: 320px"
+              role="img"
+              aria-label="Dependency graph: hris, hospitality and demo-acc depend on Core; demo-pay depends on demo-acc; an hris to demo-acc edge is refused"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band sec">
+      <div class="wrap">
+        <h2>From install set to running instance</h2>
+        <p>
+          Every <code>db:*</code> script runs the compose step first. Prisma
+          then sees one ordinary schema folder and one migrations folder, made
+          for this set.
+        </p>
+        <div class="pipe">
+          <div class="step">
+            <span class="n">1 · Name the set</span>
+            <h3><code>DALOY_MODULES</code></h3>
+            <p>
+              <code>hris,demo-pay</code> from the env file or a build argument.
+            </p>
+          </div>
+          <div class="step">
+            <span class="n">2 · Resolve</span>
+            <h3>Close over requires</h3>
+            <p>
+              Adds <code>demo-acc</code>, orders dependencies first, and fails
+              on a cycle or an unknown module.
+            </p>
+          </div>
+          <div class="step">
+            <span class="n">3 · Compose</span>
+            <h3><code>.composed/</code></h3>
+            <p>
+              Core plus the set's schema files, back-relations merged into their
+              targets, and one migrations folder.
+            </p>
+          </div>
+          <div class="step">
+            <span class="n">4 · Generate</span>
+            <h3>Client and registry</h3>
+            <p>
+              <code>prisma generate</code> for this set.
+              <code>modules.generated.ts</code> imports only installed Nest
+              modules and bootstrap hooks.
+            </p>
+          </div>
+          <div class="step">
+            <span class="n">5 · Build and start</span>
+            <h3>Pruned image</h3>
+            <p>
+              Modules outside the set are removed before <code>tsc</code>. On
+              start, <code>migrate deploy</code> applies only this set's
+              migrations.
+            </p>
+          </div>
+        </div>
+        <div class="inject" style="margin-top: 22px">
+          <div>
+            <h3>Before: Core names every module</h3>
+            <pre
+              class="code"
+            ><span class="dim">// packages/db/prisma/schema.prisma (8,880 lines)</span>
+model Org {
+  id    String @id ...
+  users User[]
+  staffProfiles  StaffProfile[]    <span class="dim">// HRIS</span>
+  shiftTemplates ShiftTemplate[]   <span class="dim">// HRIS</span>
+  <span class="dim">… 81 more HRIS and Hospitality fields</span>
+  hospProperties HospProperty[]    <span class="dim">// Hospitality</span>
+}</pre>
+          </div>
+          <div>
+            <h3>After: each module brings its own lines</h3>
+            <pre
+              class="code"
+            ><span class="dim">// .composed/schema/core-core.prisma, set = hris</span>
+model Org {
+  id    String @id ...
+  users User[]
+
+  // composed: back-relations from dependent modules
+<span class="add">  staffProfiles  StaffProfile[]</span>
+<span class="add">  shiftTemplates ShiftTemplate[]</span>
+  <span class="dim">… only HRIS lines; no Hospitality fields</span>
+}</pre>
+          </div>
+        </div>
+        <p class="note" style="margin-top: 10px">
+          The split moved 158 back-relation fields out of Core: 83 on
+          <code>Org</code> and 75 on <code>User</code>. It found no Core foreign
+          key into a module and no module-to-module link.
+        </p>
+      </div>
+    </section>
+
+    <section class="band sec">
+      <div class="wrap two">
+        <div>
+          <h2>Migrations: same names, new homes, name order</h2>
+          <ul>
+            <li>
+              <b>Moved, not renamed.</b> The 158 existing migrations keep their
+              names and SQL, so <code>_prisma_migrations</code> on Solea and the
+              demo still matches. Test 2: "No pending migrations".
+            </li>
+            <li>
+              <b>Name order, gaps allowed.</b> Prisma applies the composed
+              folder in name order and skips names already applied, wherever
+              they sort. Test 3 applied 99 HRIS migrations that are all older
+              than the applied Hospitality ones.
+            </li>
+            <li>
+              <b>New migrations sort last.</b>
+              <code>db:migrate:new &lt;module&gt; &lt;name&gt;</code> stamps
+              each one later than now and later than every migration in the
+              catalog, so dependencies always come first.
+            </li>
+            <li>
+              <b>No shadow database.</b> <code>prisma migrate dev</code> already
+              fails on <code>main</code>, because
+              <code>app_role_privileges</code> touches
+              <code>_prisma_migrations</code>. <code>migrate-new</code> deploys
+              the history to a throwaway database and writes the diff instead.
+            </li>
+          </ul>
+        </div>
+        <div class="plate">
+          <h3>Verify grows linearly, not with every combination</h3>
+          <p class="note" style="margin-top: 0">
+            Typechecks per merge: Core alone, each module with only what it
+            requires, and the full catalog (N + 2). A module sees only Core and
+            its dependencies, so passing these checks covers every combination.
+          </p>
+          <div class="bars" id="bars"></div>
+          <p class="note">
+            Orange: possible install sets (2<sup>N</sup>). Blue: typechecks
+            actually run. Bar length is on a log scale.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band sec">
+      <div class="wrap">
+        <h2>Two module loops in parallel, today</h2>
+        <p>
+          bmad-loop clamps <code>max_parallel</code> to 1, so each module gets
+          its own loop in its own worktree. The committed
+          <code>policy.toml</code> sets <code>target_branch = ""</code>, so each
+          loop targets the branch its worktree has checked out. Ralph merges
+          each loop branch into <code>main</code> and runs the full verify
+          there.
+        </p>
+        <div class="lanes">
+          <div class="lane">
+            <b>loop/hris</b>
+            <div class="track">
+              <span class="tk">story</span><span class="tk">story</span
+              ><span class="tk">modules/hris only</span
+              ><span class="arrow">→</span
+              ><span class="tk m">merge to main</span>
+            </div>
+          </div>
+          <div class="lane">
+            <b>loop/hospitality</b>
+            <div class="track">
+              <span class="tk">story</span
+              ><span class="tk">modules/hospitality only</span
+              ><span class="tk">story</span><span class="arrow">→</span
+              ><span class="tk m">merge to main</span>
+            </div>
+          </div>
+          <div class="lane">
+            <b>Core lane</b>
+            <div class="track">
+              <span class="tk c">touches: core</span
+              ><span class="arrow"
+                >one loop at a time: Core schema, packages/shared,
+                packages/ui</span
+              >
+            </div>
+          </div>
+          <div class="lane">
+            <b>main</b>
+            <div class="track">
+              <span class="tk m"
+                >full verify: N + 2 typechecks, drift check</span
+              ><span class="arrow">→</span><span class="tk">Mac demo</span
+              ><span class="tk">Solea</span>
+            </div>
+          </div>
+        </div>
+        <p class="note" style="margin-top: 12px">
+          Each loop's verify is filtered to its module and uses its own
+          throwaway Postgres port. Asking bmad-loop upstream for parallel
+          fan-out is still worth doing, but nothing waits on it.
+        </p>
+      </div>
+    </section>
+
+    <section class="band sec">
+      <div class="wrap">
+        <h2>Prototype: all five tests passed</h2>
+        <p>
+          Run on 2026-12-08 on branch
+          <code>spike/module-split</code> (throwaway, not for merge), against a
+          throwaway Postgres 16 on port 4149.
+        </p>
+        <div class="scroll">
+          <table class="stack">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Test</th>
+                <th>What happened</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-l="#">1</td>
+                <td data-l="Test">HRIS-only build (AC 2)</td>
+                <td data-l="What happened">
+                  Tables: 15 Core, 83 HRIS, 0 Hospitality. No Hospitality module
+                  in the build. Health 200 with the database connected; HRIS
+                  routes 401, Hospitality routes 404.
+                </td>
+                <td data-l="Result" class="pass">Pass</td>
+              </tr>
+              <tr>
+                <td data-l="#">2</td>
+                <td data-l="Test">Upgrade in place</td>
+                <td data-l="What happened">
+                  A database migrated by <code>main</code>'s single folder took
+                  the composed set with nothing pending.
+                </td>
+                <td data-l="Result" class="pass">Pass</td>
+              </tr>
+              <tr>
+                <td data-l="#">3</td>
+                <td data-l="Test">Add a module later</td>
+                <td data-l="What happened">
+                  Hospitality-only, then add HRIS: all 99 older migrations
+                  applied. Drift identical to the legacy database.
+                </td>
+                <td data-l="Result" class="pass">Pass</td>
+              </tr>
+              <tr>
+                <td data-l="#">4</td>
+                <td data-l="Test">Parallel loops (AC 3)</td>
+                <td data-l="What happened">
+                  Two worktrees added a model each, at the same time. Merged
+                  with 0 conflicts; drift equals only the known drift; typecheck
+                  passes for <code>all</code> and <code>hris</code>.
+                </td>
+                <td data-l="Result" class="pass">Pass</td>
+              </tr>
+              <tr>
+                <td data-l="#">5</td>
+                <td data-l="Test">Dependent module</td>
+                <td data-l="What happened">
+                  <code>hris,demo-pay</code> pulled in <code>demo-acc</code>,
+                  with a foreign key between them. An undeclared reference, a
+                  cycle and an <code>hris</code> → <code>demo-acc</code> import
+                  were all refused.
+                </td>
+                <td data-l="Result" class="pass">Pass</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="band sec">
+      <div class="wrap">
+        <h2>What the prototype found in today's code</h2>
+        <div class="find">
+          <div class="box">
+            <b>10</b>
+            <p>
+              Core-to-module imports: 2 in <code>instance-admin</code> (the rule
+              pack) and 8 in five module CLI scripts under
+              <code>apps/api/src/scripts</code>.
+            </p>
+          </div>
+          <div class="box">
+            <b>~30</b>
+            <p>
+              HRIS types and enums re-exported by <code>@repo/db</code>. Until
+              modules import their own types, a Hospitality-only API does not
+              build.
+            </p>
+          </div>
+          <div class="box">
+            <b>3</b>
+            <p>
+              HRIS <code>updatedAt</code> columns already drift on
+              <code>main</code>. They're listed in
+              <code>known-drift.sql</code> until a migration fixes them.
+            </p>
+          </div>
+        </div>
+        <div class="two" style="margin-top: 22px">
+          <div>
+            <h3>Fixed in the spike</h3>
+            <ul>
+              <li>
+                Core's <code>bootstrap.ts</code> imported Hospitality's guest
+                cookie and throttler. Those parsers now sit in a
+                <code>hospitality.bootstrap.ts</code> hook.
+              </li>
+              <li>
+                <code>DatabaseClient</code> named every Hospitality table. It
+                now keeps only the tables the composed client has.
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3>Not proven yet</h3>
+            <ul>
+              <li>
+                The web route prune, the install-set boot check, and the 409 for
+                licensing an uninstalled module.
+              </li>
+              <li>
+                The move of <code>api/</code> and <code>web/</code> into
+                packages, and two real bmad-loop runs side by side.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band sec">
+      <div class="wrap two">
+        <div>
+          <h2>What it costs</h2>
+          <ul>
+            <li>Every Prisma command goes through <code>db:compose</code>.</li>
+            <li>
+              Core can no longer read a module model, even for a quick fix.
+            </li>
+            <li>
+              A module that others require has a public contract. A breaking
+              change holds up every dependent loop.
+            </li>
+            <li>
+              Removing a module leaves its tables, frozen. Nothing drops data.
+            </li>
+            <li>
+              About 112k lines move into <code>modules/&lt;id&gt;/</code>. Doing
+              it now, with two modules, is cheapest.
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h2>Open before sign-off</h2>
+          <ul>
+            <li>
+              Does Solea use both HRIS and Hospitality? If it is
+              Hospitality-only, the split removes tables there, and that needs
+              its own cutover plan.
+            </li>
+            <li>
+              Does any client contract require a removed module's data to be
+              deleted?
+            </li>
+            <li>
+              When the catalog passes about 10 modules, measure typecheck time
+              with the full Prisma client.
+            </li>
+          </ul>
+          <p class="foot" style="margin-top: 16px">
+            Source:
+            <code
+              >_bmad-output/backlog/decision-record-split-daloy-by-module.md</code
+            >, prototype branch <code>spike/module-split</code>. Module names
+            <code>demo-acc</code> and <code>demo-pay</code> are spike stubs.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      {
+        const shipped = ["hris", "hospitality"];
+        const stubs = ["demo-acc", "demo-pay"];
+        const slots = document.getElementById("slots");
+        let html =
+          '<div class="slot core">Core: org, users, licences, roles, facts</div>';
+        for (let i = 0; i < 48; i++) {
+          if (i < shipped.length)
+            html += `<div class="slot on" title="${shipped[i]}">${shipped[i] === "hospitality" ? "hosp" : shipped[i]}</div>`;
+          else if (i < shipped.length + stubs.length)
+            html += `<div class="slot stub" title="${stubs[i - 2]}">${stubs[i - 2].replace("demo-", "")}</div>`;
+          else html += '<div class="slot"></div>';
+        }
+        slots.innerHTML = html;
+
+        const rows = [2, 10, 25, 50];
+        const maxLog = Math.log10(2 ** 50);
+        const pct = (v) => Math.max(1.5, (Math.log10(v) / maxLog) * 100);
+        const fmt = (v) =>
+          v >= 1e6 ? "≈ 10^" + Math.round(Math.log10(v)) : v.toLocaleString();
+        document.getElementById("bars").innerHTML = rows
+          .map(
+            (n) =>
+              `<div class="bar"><span>${n} modules</span><div class="t o" style="width:${pct(2 ** n)}%"></div><span class="v">${fmt(2 ** n)} sets</span></div>` +
+              `<div class="bar"><span></span><div class="t" style="width:${pct(n + 2)}%"></div><span class="v">${n + 2} checks</span></div>`,
+          )
+          .join("");
+
+        const g = document.getElementById("graph");
+        const css = getComputedStyle(document.documentElement);
+        const draw = () => {
+          const W = g.clientWidth,
+            H = g.clientHeight;
+          if (!W || !H) return;
+          const pad = 24,
+            bw = Math.min(150, W / 4.2),
+            bh = 44;
+          const coreY = H - pad - bh,
+            midY = H / 2 - bh / 2,
+            topY = pad;
+          const cols = [W * 0.18, W * 0.5, W * 0.82];
+          const N = {
+            core: {
+              x: W / 2,
+              y: coreY,
+              w: W - pad * 2,
+              label: "Core",
+              fill: "var(--sky)",
+              ink: "var(--skyink)",
+            },
+            hris: { x: cols[0], y: midY, w: bw, label: "hris" },
+            hosp: { x: cols[1], y: midY, w: bw, label: "hospitality" },
+            acc: {
+              x: cols[2],
+              y: midY,
+              w: bw,
+              label: "demo-acc",
+              dashed: true,
+            },
+            pay: {
+              x: cols[2],
+              y: topY,
+              w: bw,
+              label: "demo-pay",
+              dashed: true,
+            },
+          };
+          const box = (n) =>
+            `<rect x="${n.x - n.w / 2}" y="${n.y}" width="${n.w}" height="${bh}" rx="8" fill="${n.fill || "var(--bg)"}" stroke="var(--ink)" stroke-width="1.5" ${n.dashed ? 'stroke-dasharray="5 4"' : ""}/>` +
+            `<text x="${n.x}" y="${n.y + bh / 2 + 5}" text-anchor="middle" style="font-weight:600;${n.ink ? "fill:" + n.ink + ";stroke:none" : ""}">${n.label}</text>`;
+          const edge = (a, b, color, dash) => {
+            const x1 = a.x,
+              y1 = a.y + bh,
+              x2 = b === N.core ? a.x : b.x,
+              y2 = b.y;
+            return `<line x1="${x1}" y1="${y1 + 2}" x2="${x2}" y2="${y2 - 8}" stroke="${color}" stroke-width="2.5" ${dash ? 'stroke-dasharray="6 5"' : ""} marker-end="url(#ah${color === "var(--bad)" ? "b" : ""})"/>`;
+          };
+          g.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+      <marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bad)"/></marker></defs>
+      ${edge(N.hris, N.core, "var(--ink)")}${edge(N.hosp, N.core, "var(--ink)")}${edge(N.acc, N.core, "var(--ink)")}
+      ${edge(N.pay, N.acc, "var(--ink)")}
+      <path d="M${N.hris.x + bw / 4} ${midY - 4} Q ${W * 0.5} ${topY - 6} ${N.acc.x - bw / 4} ${midY - 6}" fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ahb)"/>
+      <text x="${W * 0.5}" y="${(midY + topY) / 2 - 14}" text-anchor="middle" style="fill:var(--bad);font-size:13px;font-weight:600">✕ hris → demo-acc refused</text>
+      ${Object.values(N).map(box).join("")}
+      <text x="${N.pay.x - bw / 2 - 10}" y="${topY + 14}" text-anchor="end" style="font-size:13px;fill:var(--mute)">requires: [demo-acc]</text>
+      <text x="${pad}" y="${H - 5}" style="font-size:13px;fill:var(--mute)">arrow = may import and point foreign keys at</text>
+    </svg>`;
+        };
+        const ro = new ResizeObserver(draw);
+        ro.observe(g);
+      }
+    </script>
+  </body>
+</html>
