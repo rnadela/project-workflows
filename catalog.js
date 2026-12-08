@@ -2,6 +2,7 @@
 // To add a project: append a new entry to `projects`.
 // type: short label shown as a tag (e.g. "Swimlane", "Prototype", "Flow map", "Spec").
 // updated: YYYY-MM-DD.
+// technical: true on a doc adds a "Technical only" tag (label only, page stays public).
 // hidden: true on a project or doc removes it from the index (page URL stays live).
 window.CATALOG = {
   projects: [
@@ -14,6 +15,7 @@ window.CATALOG = {
           title: "Parallel module loops",
           path: "daloy/parallel-module-loops/",
           type: "Flow map",
+          technical: true,
           updated: "2026-12-09",
           summary:
             "How two module loops run side by side: ticket status across worktrees, what can go wrong, and the commands to run them.",
@@ -22,6 +24,7 @@ window.CATALOG = {
           title: "Daloy module split",
           path: "daloy/module-split/",
           type: "Decision record",
+          technical: true,
           updated: "2026-12-09",
           summary:
             "Proposal for each Daloy instance to build only the modules it installs: how it works, prototype results, costs and open questions.",

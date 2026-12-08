@@ -194,6 +194,13 @@
         border: 1px solid var(--line);
         border-radius: 999px;
       }
+      .tag.technical {
+        display: inline-block;
+        margin-left: 8px;
+        color: var(--accent);
+        border-color: currentColor;
+        white-space: nowrap;
+      }
       mark {
         color: inherit;
         background: var(--accent-soft);
@@ -303,7 +310,12 @@
       </main>
     </div>
 
-    <script src="catalog.js"></script>
+    <script>
+      // Cloudflare caches .js for 4 hours; a fresh query string loads the current list.
+      document.write(
+        '<script src="catalog.js?t=' + Date.now() + '"><\/script>',
+      );
+    </script>
     <script>
       (function () {
         var projects = ((window.CATALOG && window.CATALOG.projects) || [])
@@ -404,7 +416,13 @@
           projects.forEach(function (p) {
             if (project && p !== project) return;
             p.docs.forEach(function (d) {
-              var hay = [p.name, d.title, d.type, d.summary].join(" ");
+              var hay = [
+                p.name,
+                d.title,
+                d.type,
+                d.summary,
+                d.technical ? "Technical only" : "",
+              ].join(" ");
               if (!term || hay.toLowerCase().indexOf(term) !== -1)
                 docs.push({ p: p, d: d });
             });
@@ -433,6 +451,9 @@
                 '">' +
                 hl(x.d.title, term) +
                 "</a>" +
+                (x.d.technical
+                  ? '<span class="tag technical">Technical only</span>'
+                  : "") +
                 (x.d.summary
                   ? '<div class="desc">' + hl(x.d.summary, term) + "</div>"
                   : "") +
