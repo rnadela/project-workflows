@@ -1,0 +1,2383 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Daloy for Solea Hotels</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap"
+    />
+    <style>
+      /* Layout: one reading column (max 1040px) of stacked sections; phase colour is the through-line from overview to timeline to pricing. */
+      :root {
+        color-scheme: light;
+        --bg: #f3f6f7;
+        --surface: #ffffff;
+        --ink: #10232f;
+        --muted: #566a75;
+        --line: #d9e2e6;
+        --accent: #0e6c78;
+        --p1: #2f6bc9;
+        --p2: #d9602f;
+        --p3: #1d8f66;
+        --p4: #4a4ea6;
+        --good: #1d8f66;
+        --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
+        --font-body: "Inter", system-ui, -apple-system, sans-serif;
+        --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0c1518;
+          --surface: #132126;
+          --ink: #e5eef1;
+          --muted: #93a7b0;
+          --line: #26383f;
+          --accent: #52c3cd;
+          --p1: #74a5f0;
+          --p2: #f08a5f;
+          --p3: #4fc79b;
+          --p4: #9195ea;
+          --good: #4fc79b;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0c1518;
+        --surface: #132126;
+        --ink: #e5eef1;
+        --muted: #93a7b0;
+        --line: #26383f;
+        --accent: #52c3cd;
+        --p1: #74a5f0;
+        --p2: #f08a5f;
+        --p3: #4fc79b;
+        --p4: #9195ea;
+        --good: #4fc79b;
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-body);
+        font-size: 15px;
+        line-height: 1.55;
+      }
+      img {
+        max-width: 100%;
+      }
+      .wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding-left: max(16px, env(safe-area-inset-left, 0px));
+        padding-right: max(16px, env(safe-area-inset-right, 0px));
+        padding-block: 40px 72px;
+        display: grid;
+        gap: 56px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-display);
+        text-wrap: balance;
+        margin: 0;
+        letter-spacing: -0.01em;
+      }
+      h1 {
+        font-size: clamp(30px, 5vw, 44px);
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      h2 {
+        font-size: 24px;
+        font-weight: 600;
+      }
+      h3 {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      p {
+        margin: 0;
+      }
+      .eyebrow {
+        font: 500 12px var(--font-mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .lead {
+        max-width: 64ch;
+        color: var(--muted);
+        font-size: 16.5px;
+      }
+      .lead b {
+        color: var(--ink);
+      }
+      .num {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+      section {
+        display: grid;
+        gap: 20px;
+      }
+      .sec-head {
+        display: grid;
+        gap: 6px;
+      }
+      .sec-head p {
+        color: var(--muted);
+        max-width: 70ch;
+      }
+
+      /* Header */
+      header {
+        display: grid;
+        gap: 18px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 8px;
+      }
+      .stat {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px 18px;
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+      }
+      .stat.key {
+        border-color: var(--accent);
+        box-shadow: inset 0 0 0 1px var(--accent);
+      }
+      .stat b {
+        font: 700 24px var(--font-display);
+        font-variant-numeric: tabular-nums;
+      }
+      .stat span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      @media (max-width: 720px) {
+        .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      /* Phase cards */
+      .phases {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+      @media (max-width: 900px) {
+        .phases {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 520px) {
+        .phases {
+          grid-template-columns: 1fr;
+        }
+      }
+      .phase {
+        --c: var(--p1);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-top: 4px solid var(--c);
+        border-radius: 12px;
+        padding: 16px 18px 18px;
+        display: grid;
+        gap: 10px;
+        align-content: start;
+        min-width: 0;
+      }
+      .phase[data-p="2"] {
+        --c: var(--p2);
+      }
+      .phase[data-p="3"] {
+        --c: var(--p3);
+      }
+      .phase[data-p="4"] {
+        --c: var(--p4);
+      }
+      .phase .tag {
+        font: 500 11.5px var(--font-mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--c);
+      }
+      .phase .price {
+        font: 600 20px var(--font-display);
+        font-variant-numeric: tabular-nums;
+      }
+      .phase ul {
+        margin: 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 3px;
+        font-size: 14px;
+      }
+      .phase li::marker {
+        color: var(--c);
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        width: fit-content;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 600;
+        background: color-mix(in srgb, var(--c) 14%, transparent);
+        color: var(--c);
+      }
+      .pill.done {
+        --c: var(--good);
+      }
+      .pill.done::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      /* Timeline */
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      .gantt {
+        min-width: 780px;
+        padding: 18px 20px 14px;
+      }
+      .g-row {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        align-items: center;
+        min-height: 34px;
+      }
+      .g-row.head {
+        min-height: 26px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 4px;
+      }
+      .g-row.phase-row {
+        min-height: 40px;
+        margin-top: 8px;
+      }
+      .g-label {
+        font-size: 13.5px;
+        padding-right: 12px;
+        min-width: 0;
+      }
+      .g-label small {
+        display: block;
+        font: 500 11.5px var(--font-mono);
+        color: var(--muted);
+      }
+      .g-phase {
+        font: 600 13.5px var(--font-display);
+        color: var(--c);
+      }
+      .g-track {
+        position: relative;
+        height: 34px;
+      }
+      .g-row.head .g-track {
+        height: 26px;
+      }
+      .g-month {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-left: 1px solid var(--line);
+      }
+      .g-month-lbl {
+        position: absolute;
+        top: 4px;
+        font: 500 11.5px var(--font-mono);
+        color: var(--muted);
+        transform: translateX(6px);
+        white-space: nowrap;
+      }
+      .g-today {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-left: 2px dashed var(--accent);
+      }
+      .g-today-lbl {
+        position: absolute;
+        top: 4px;
+        font: 600 11px var(--font-mono);
+        color: var(--accent);
+        transform: translateX(-50%);
+        background: var(--surface);
+        padding: 0 4px;
+        white-space: nowrap;
+      }
+      .g-bar {
+        position: absolute;
+        top: 8px;
+        height: 18px;
+        border-radius: 5px;
+        background: color-mix(in srgb, var(--c) 28%, transparent);
+        border: 1.5px solid var(--c);
+      }
+      .g-ms {
+        position: absolute;
+        top: 50%;
+        width: 12px;
+        height: 12px;
+        background: var(--c);
+        transform: translate(-50%, -50%) rotate(45deg);
+        border-radius: 2px;
+      }
+      .g-ms-lbl {
+        position: absolute;
+        top: 50%;
+        transform: translate(12px, -50%);
+        font: 600 12px var(--font-body);
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .g-ms-lbl.left {
+        transform: translate(calc(-100% - 12px), -50%);
+      }
+      .g-done {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        left: 0;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 0 20px 18px;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      .legend i {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        margin-right: 6px;
+        vertical-align: -1px;
+      }
+      .legend .lb {
+        border-radius: 3px;
+        background: color-mix(in srgb, var(--ink) 18%, transparent);
+        border: 1.5px solid var(--muted);
+      }
+      .legend .lm {
+        background: var(--muted);
+        transform: rotate(45deg) scale(0.8);
+        border-radius: 2px;
+      }
+      .legend .lt {
+        width: 0;
+        height: 12px;
+        border-left: 2px dashed var(--accent);
+      }
+      .note {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      /* Architecture */
+      .arch {
+        padding: 8px 8px 4px;
+      }
+      .arch svg {
+        display: block;
+        width: 100%;
+        min-width: 700px;
+        height: auto;
+      }
+      .arch text {
+        font-family: var(--font-body);
+        fill: var(--ink);
+      }
+      .arch .q {
+        fill: var(--muted);
+      }
+      .arch .t {
+        font: 600 15px var(--font-display);
+      }
+      .arch .n {
+        font-size: 12.5px;
+        font-weight: 600;
+        text-anchor: middle;
+      }
+      .arch .l {
+        font-size: 11.5px;
+        font-weight: 600;
+        fill: var(--muted);
+      }
+      .arch .s {
+        font-size: 12.5px;
+      }
+      .arch .k {
+        font-size: 11.5px;
+      }
+      .b1 {
+        fill: color-mix(in srgb, var(--p1) 13%, var(--surface));
+        stroke: var(--p1);
+        stroke-width: 1.5;
+      }
+      .b2 {
+        fill: color-mix(in srgb, var(--p2) 13%, var(--surface));
+        stroke: var(--p2);
+        stroke-width: 1.5;
+      }
+      .b3 {
+        fill: color-mix(in srgb, var(--p3) 13%, var(--surface));
+        stroke: var(--p3);
+        stroke-width: 1.5;
+      }
+      .b4 {
+        fill: color-mix(in srgb, var(--p4) 13%, var(--surface));
+        stroke: var(--p4);
+        stroke-width: 1.5;
+      }
+      .bx {
+        fill: none;
+        stroke: var(--muted);
+        stroke-width: 1.25;
+        stroke-dasharray: 5 4;
+      }
+      .ln {
+        fill: none;
+        stroke: var(--muted);
+        stroke-width: 1.25;
+      }
+      .ah {
+        fill: var(--muted);
+      }
+
+      /* Modules accordion */
+      .mod-group {
+        display: grid;
+        gap: 8px;
+      }
+      .mod-group + .mod-group {
+        margin-top: 18px;
+      }
+      .mod-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 6px 14px;
+      }
+      .mod-head h3 {
+        color: var(--c);
+      }
+      .mod-head .num {
+        color: var(--muted);
+        font-size: 13.5px;
+      }
+      details {
+        --c: var(--p1);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--c);
+        border-radius: 10px;
+      }
+      details summary {
+        list-style: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 16px;
+        font-weight: 600;
+      }
+      details summary::-webkit-details-marker {
+        display: none;
+      }
+      details summary::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-right: 2px solid var(--muted);
+        border-bottom: 2px solid var(--muted);
+        transform: rotate(-45deg);
+        transition: transform 0.15s;
+        flex: none;
+        margin-right: 2px;
+      }
+      details[open] summary::before {
+        transform: rotate(45deg);
+      }
+      details summary .sp {
+        flex: 1;
+      }
+      details summary .num {
+        font-weight: 500;
+        color: var(--muted);
+      }
+      details summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        border-radius: 8px;
+      }
+      details ul {
+        margin: 0;
+        padding: 0 20px 16px 46px;
+        display: grid;
+        gap: 5px;
+        font-size: 14.5px;
+        color: var(--ink);
+      }
+      details li::marker {
+        color: var(--c);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        details summary::before {
+          transition: none;
+        }
+      }
+      details .body {
+        padding: 2px 20px 18px 46px;
+        display: grid;
+        gap: 14px;
+      }
+      details .body ul {
+        padding: 0 0 0 18px;
+      }
+      details h4 {
+        margin: 0 0 6px;
+        font: 600 13.5px var(--font-display);
+        color: var(--c);
+      }
+      @media (max-width: 640px) {
+        details .body {
+          padding: 0 14px 14px 32px;
+        }
+      }
+
+      /* Billing */
+      .bill {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      @media (max-width: 860px) {
+        .bill {
+          grid-template-columns: 1fr;
+        }
+      }
+      .bill .panel {
+        padding: 18px 20px;
+        min-width: 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th {
+        text-align: left;
+        font: 500 11.5px var(--font-mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        padding: 0 8px 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      td {
+        padding: 8px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      td.r,
+      th.r {
+        text-align: right;
+      }
+      tr.ph td {
+        padding-top: 14px;
+        font-weight: 600;
+        color: var(--c);
+        border-bottom: none;
+      }
+      tr.total td {
+        border-bottom: none;
+        font-weight: 700;
+        padding-top: 12px;
+      }
+      .months {
+        display: grid;
+        gap: 10px;
+      }
+      .m-row {
+        display: grid;
+        grid-template-columns: 70px 1fr 92px;
+        gap: 10px;
+        align-items: center;
+        font-size: 13.5px;
+      }
+      .m-row .bar {
+        display: flex;
+        height: 16px;
+        border-radius: 4px;
+        overflow: hidden;
+        background: color-mix(in srgb, var(--ink) 5%, transparent);
+      }
+      .m-row .bar span {
+        display: block;
+        height: 100%;
+      }
+      .m-row .amt {
+        text-align: right;
+      }
+      .m-row .zero {
+        color: var(--muted);
+      }
+
+      /* Terms */
+      .terms {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+      @media (max-width: 860px) {
+        .terms {
+          grid-template-columns: 1fr;
+        }
+      }
+      .terms .panel {
+        padding: 18px 20px;
+        display: grid;
+        gap: 10px;
+        align-content: start;
+        min-width: 0;
+      }
+      .terms ul {
+        margin: 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 6px;
+        font-size: 14px;
+      }
+      .terms li::marker {
+        color: var(--accent);
+      }
+      footer {
+        color: var(--muted);
+        font-size: 13px;
+        border-top: 1px solid var(--line);
+        padding-top: 18px;
+      }
+
+      /* Mobile architecture (stacked layers, replaces the wide SVG on phones) */
+      .arch-m {
+        display: none;
+        padding: 16px;
+        gap: 14px;
+      }
+      .arch-m .layer {
+        display: grid;
+        gap: 8px;
+      }
+      .arch-m .layer + .layer {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+      }
+      .arch-m .lname {
+        font: 500 11.5px var(--font-mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .arch-m .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .arch-m .chip {
+        --c: var(--p1);
+        font-size: 13px;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1.5px solid var(--c);
+        background: color-mix(in srgb, var(--c) 13%, var(--surface));
+      }
+      .arch-m .chip.p2 {
+        --c: var(--p2);
+      }
+      .arch-m .chip.p3 {
+        --c: var(--p3);
+      }
+      .arch-m .chip.p4 {
+        --c: var(--p4);
+      }
+      .arch-m .chip.ext {
+        --c: var(--muted);
+        border-style: dashed;
+        background: none;
+      }
+      .arch-m ul {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 13.5px;
+        display: grid;
+        gap: 3px;
+      }
+      .arch-m .key {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      .arch-m .key i {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        margin-right: 6px;
+        vertical-align: -1px;
+      }
+      .m-only,
+      .g-label small.m-only {
+        display: none;
+      }
+
+      /* Phones */
+      @media (max-width: 640px) {
+        body {
+          font-size: 14.5px;
+        }
+        .wrap {
+          gap: 40px;
+          padding-block: 24px 48px;
+        }
+        h2 {
+          font-size: 21px;
+        }
+        .lead {
+          font-size: 15.5px;
+        }
+        .stat {
+          padding: 12px 14px;
+        }
+        .stat b {
+          font-size: 19px;
+        }
+        .stat span {
+          font-size: 12px;
+        }
+        .arch {
+          display: none;
+        }
+        .arch-m {
+          display: grid;
+        }
+        .gantt {
+          min-width: 0;
+          padding: 14px 14px 10px;
+        }
+        .g-row {
+          grid-template-columns: 1fr;
+          min-height: 0;
+        }
+        .g-row .g-label:empty {
+          display: none;
+        }
+        .g-row.phase-row {
+          margin-top: 14px;
+        }
+        .g-label {
+          padding: 0 0 2px;
+          font-size: 13px;
+        }
+        .g-label small {
+          display: inline;
+          margin-left: 6px;
+        }
+        .g-track {
+          height: 24px;
+        }
+        .g-bar {
+          top: 4px;
+          height: 16px;
+        }
+        .g-ms-lbl {
+          display: none;
+        }
+        .gantt > .g-row.head:last-child {
+          display: none;
+        }
+        .m-only,
+        .g-label small.m-only {
+          display: inline;
+        }
+        .g-month-lbl .yr {
+          display: none;
+        }
+        .legend {
+          padding: 0 14px 14px;
+          gap: 10px 14px;
+        }
+        .bill .panel,
+        .terms .panel {
+          padding: 14px;
+        }
+        table {
+          font-size: 13px;
+        }
+        td:nth-child(2) {
+          white-space: nowrap;
+        }
+        th,
+        td {
+          padding-left: 4px;
+          padding-right: 4px;
+        }
+        .m-row {
+          grid-template-columns: 62px 1fr 84px;
+          font-size: 13px;
+        }
+        details summary {
+          padding: 12px 14px;
+          gap: 10px;
+        }
+        details ul {
+          padding: 0 14px 14px 36px;
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <span class="eyebrow"
+          >Proposal · Prepared for Solea Hotels · 15 December 2026</span
+        >
+        <h1>Daloy for Solea Hotels</h1>
+        <p class="lead">
+          Every Solea hotel module on one platform and one staff login,
+          connected to OPERA. Phase 1 is already live at Solea. Phases 2 to 4
+          add loyalty, hotel operations and direct booking over the next six
+          months, for a one-time <b>₱3,750,000</b>.
+        </p>
+        <div class="stats">
+          <div class="stat key"><b>₱3,750,000</b><span>one-time</span></div>
+          <div class="stat">
+            <b>19 modules</b><span>each licensed on its own</span>
+          </div>
+          <div class="stat">
+            <b>Phase 1 live</b><span>running at Solea today</span>
+          </div>
+          <div class="stat">
+            <b>Jun 2027</b><span>all phases live, 6 months from now</span>
+          </div>
+        </div>
+      </header>
+
+      <section aria-labelledby="h-phases">
+        <div class="sec-head">
+          <h2 id="h-phases">Four phases</h2>
+          <p>
+            Each phase goes live and is billed on its own, and Solea can stop
+            after any phase. Every later phase plugs into the platform Phase 1
+            set up.
+          </p>
+        </div>
+        <div class="phases">
+          <article class="phase" data-p="1">
+            <span class="tag">Phase 1</span>
+            <h3>Guest app and operations</h3>
+            <span class="pill done">Delivered, live</span>
+            <span class="price">₱700,000</span>
+            <ul>
+              <li>Platform and hospitality core</li>
+              <li>Property map and guest pages (compendium)</li>
+              <li>In-room dining and kitchen</li>
+              <li>Restaurants</li>
+              <li>Guest requests</li>
+              <li>Guest chat and AI assistant</li>
+              <li>Reservations (Court, Spa)</li>
+              <li>Room Ops and OPERA sync</li>
+              <li>Reports and analytics</li>
+            </ul>
+          </article>
+          <article class="phase" data-p="2">
+            <span class="tag">Phase 2</span>
+            <h3>Loyalty</h3>
+            <span class="pill">Dec 2026 to Feb 2027</span>
+            <span class="price">₱450,000</span>
+            <ul>
+              <li>Solea Squad</li>
+              <li>Member app</li>
+              <li>Guest web app (redesign)</li>
+            </ul>
+          </article>
+          <article class="phase" data-p="3">
+            <span class="tag">Phase 3</span>
+            <h3>Hotel operations</h3>
+            <span class="pill">Feb to Apr 2027</span>
+            <span class="price">₱1,150,000</span>
+            <ul>
+              <li>Front office</li>
+              <li>OPERA integration (OWS two-way sync)</li>
+              <li>Banquet</li>
+            </ul>
+          </article>
+          <article class="phase" data-p="4">
+            <span class="tag">Phase 4</span>
+            <h3>Direct booking and sales</h3>
+            <span class="pill">Mar to Jun 2027</span>
+            <span class="price">₱1,450,000</span>
+            <ul>
+              <li>Booking engine</li>
+              <li>Online payments</li>
+              <li>POS</li>
+              <li>Channel manager</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-time">
+        <div class="sec-head">
+          <h2 id="h-time">Timeline</h2>
+          <p>
+            Six months from mid-December 2026 to mid-June 2027. Modules inside a
+            phase overlap where they don't depend on each other; each diamond is
+            a phase go-live.
+          </p>
+        </div>
+        <div class="panel">
+          <div class="scroll">
+            <div
+              class="gantt"
+              id="gantt"
+              role="img"
+              aria-label="Delivery timeline from December 2026 to June 2027"
+            ></div>
+          </div>
+          <div class="legend">
+            <span><i class="lb"></i>Build and testing</span
+            ><span><i class="lm"></i>Phase go-live</span
+            ><span><i class="lt"></i>Today, 15 Dec 2026</span>
+          </div>
+        </div>
+        <p class="note">
+          Target dates. The holiday break and Solea's testing turnaround can
+          move them; each phase's dates are confirmed with Solea when it starts.
+        </p>
+      </section>
+
+      <section aria-labelledby="h-arch">
+        <div class="sec-head">
+          <h2 id="h-arch">How it fits together</h2>
+          <p>
+            One deployment serves the whole hotel group. Every module shares the
+            same property data and staff login. OPERA stays in charge of stays:
+            an agent brings its reports in every hour today, and from Phase 3
+            Daloy and OPERA stay in two-way sync through OPERA Web Services
+            (OWS), so front desk never retypes anything.
+          </p>
+        </div>
+        <div class="panel scroll arch">
+          <svg
+            viewBox="0 0 760 574"
+            role="img"
+            aria-label="Every Solea hotel module runs on one platform, linked to OPERA"
+          >
+            <defs>
+              <marker
+                id="ar"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto-start-reverse"
+              >
+                <path class="ah" d="M0 0L10 5L0 10z" />
+              </marker>
+            </defs>
+            <text class="t" x="24" y="30">
+              Every Solea hotel module runs on one platform, linked to OPERA
+            </text>
+            <text class="k q" x="24" y="50">
+              Colour shows the phase each part is delivered in
+            </text>
+            <text class="l" x="24" y="98">Apps</text>
+            <rect class="b1" x="120" y="72" width="142" height="44" rx="8" />
+            <text class="n" x="191" y="98">Guest web</text>
+            <rect class="b2" x="278" y="72" width="142" height="44" rx="8" />
+            <text class="n" x="349" y="98">Member app</text>
+            <rect class="b4" x="436" y="72" width="142" height="44" rx="8" />
+            <text class="n" x="507" y="98">Booking website</text>
+            <rect class="b1" x="594" y="72" width="142" height="44" rx="8" />
+            <text class="n" x="665" y="98">Staff web</text>
+            <text class="l" x="24" y="240">Hotel modules</text>
+            <rect class="b1" x="120" y="132" width="145" height="44" rx="8" />
+            <text class="n" x="192.5" y="151">
+              Property map, guest
+              <tspan x="192.5" dy="16">pages, compendium</tspan>
+            </text>
+            <rect class="b1" x="277" y="132" width="145" height="44" rx="8" />
+            <text class="n" x="349.5" y="151">
+              In-room dining
+              <tspan x="349.5" dy="16">and kitchen</tspan>
+            </text>
+            <rect class="b1" x="434" y="132" width="145" height="44" rx="8" />
+            <text class="n" x="506.5" y="159">Restaurants</text>
+            <rect class="b1" x="591" y="132" width="145" height="44" rx="8" />
+            <text class="n" x="663.5" y="159">Guest requests</text>
+            <rect class="b1" x="120" y="186" width="145" height="44" rx="8" />
+            <text class="n" x="192.5" y="205">
+              Guest chat and
+              <tspan x="192.5" dy="16">AI assistant</tspan>
+            </text>
+            <rect class="b1" x="277" y="186" width="145" height="44" rx="8" />
+            <text class="n" x="349.5" y="205">
+              Reservations
+              <tspan x="349.5" dy="16">(Court, Spa)</tspan>
+            </text>
+            <rect class="b1" x="434" y="186" width="145" height="44" rx="8" />
+            <text class="n" x="506.5" y="205">
+              Room Ops and
+              <tspan x="506.5" dy="16">OPERA sync</tspan>
+            </text>
+            <rect class="b1" x="591" y="186" width="145" height="44" rx="8" />
+            <text class="n" x="663.5" y="205">
+              Reports and
+              <tspan x="663.5" dy="16">analytics</tspan>
+            </text>
+            <rect class="b2" x="120" y="240" width="145" height="44" rx="8" />
+            <text class="n" x="192.5" y="267">Solea Squad</text>
+            <rect class="b3" x="277" y="240" width="145" height="44" rx="8" />
+            <text class="n" x="349.5" y="267">Front office</text>
+            <rect class="b3" x="434" y="240" width="145" height="44" rx="8" />
+            <text class="n" x="506.5" y="259">
+              OPERA integration
+              <tspan x="506.5" dy="16">(OWS two-way sync)</tspan>
+            </text>
+            <rect class="b3" x="591" y="240" width="145" height="44" rx="8" />
+            <text class="n" x="663.5" y="267">Banquet</text>
+            <rect class="b4" x="120" y="294" width="145" height="44" rx="8" />
+            <text class="n" x="192.5" y="321">Booking engine</text>
+            <rect class="b4" x="277" y="294" width="145" height="44" rx="8" />
+            <text class="n" x="349.5" y="321">Online payments</text>
+            <rect class="b4" x="434" y="294" width="145" height="44" rx="8" />
+            <text class="n" x="506.5" y="321">POS</text>
+            <rect class="b4" x="591" y="294" width="145" height="44" rx="8" />
+            <text class="n" x="663.5" y="321">Channel manager</text>
+            <text class="l" x="24" y="390">
+              Hospitality
+              <tspan x="24" dy="15">core</tspan>
+            </text>
+            <rect class="b1" x="120" y="354" width="432" height="88" rx="8" />
+            <text class="s" x="136" y="380">Properties, rooms and stays</text>
+            <text class="s" x="136" y="400">
+              Inventory and rates, guests and their stays
+            </text>
+            <text class="s" x="136" y="420">
+              Room QR and Wi-Fi check, orders, payments, chat
+            </text>
+            <text class="l" x="24" y="490">Platform</text>
+            <rect class="b1" x="120" y="458" width="432" height="56" rx="8" />
+            <text class="s" x="136" y="490">
+              One staff login, roles, module licensing, branding
+            </text>
+            <rect class="bx" x="592" y="354" width="144" height="88" rx="8" />
+            <text class="n" x="664" y="378">OPERA PMS</text>
+            <text class="k q" x="664" y="406" text-anchor="middle">
+              Stays in, hourly
+            </text>
+            <text class="k q" x="664" y="430" text-anchor="middle">
+              Two-way OWS sync, Phase 3
+            </text>
+            <path class="ln" d="M592 402H554" marker-end="url(#ar)" />
+            <path class="ln" d="M552 426H590" marker-end="url(#ar)" />
+            <rect class="b1" x="24" y="537" width="14" height="14" rx="3" />
+            <text class="k" x="46" y="548">Phase 1: guest app</text>
+            <rect class="b2" x="184" y="537" width="14" height="14" rx="3" />
+            <text class="k" x="206" y="548">Phase 2: loyalty</text>
+            <rect class="b3" x="331" y="537" width="14" height="14" rx="3" />
+            <text class="k" x="353" y="548">Phase 3: hotel operations</text>
+            <rect class="b4" x="534" y="537" width="14" height="14" rx="3" />
+            <text class="k" x="556" y="548">Phase 4: booking and sales</text>
+          </svg>
+        </div>
+        <div
+          class="panel arch-m"
+          aria-label="Every Solea hotel module runs on one platform, linked to OPERA"
+        >
+          <div class="layer">
+            <span class="lname">Apps</span>
+            <div class="chips">
+              <span class="chip">Guest web</span
+              ><span class="chip p2">Member app</span
+              ><span class="chip p4">Booking website</span
+              ><span class="chip">Staff web</span>
+            </div>
+          </div>
+          <div class="layer">
+            <span class="lname">Hotel modules</span>
+            <div class="chips">
+              <span class="chip">Property map and guest pages (compendium)</span
+              ><span class="chip">In-room dining and kitchen</span
+              ><span class="chip">Restaurants</span
+              ><span class="chip">Guest requests</span
+              ><span class="chip">Guest chat and AI assistant</span
+              ><span class="chip">Reports and analytics</span
+              ><span class="chip">Reservations (Court, Spa)</span
+              ><span class="chip">Room Ops</span
+              ><span class="chip p2">Solea Squad</span
+              ><span class="chip p3">Front office</span
+              ><span class="chip p3">OPERA integration (OWS two-way sync)</span
+              ><span class="chip p3">Banquet</span
+              ><span class="chip p4">Booking engine</span
+              ><span class="chip p4">Online payments</span
+              ><span class="chip p4">POS</span
+              ><span class="chip p4">Channel manager</span>
+            </div>
+          </div>
+          <div class="layer">
+            <span class="lname">Hospitality core</span>
+            <ul>
+              <li>Properties, rooms and stays</li>
+              <li>Inventory and rates, guests and their stays</li>
+              <li>Room QR and Wi-Fi check, orders, payments, chat</li>
+            </ul>
+          </div>
+          <div class="layer">
+            <span class="lname">Platform</span>
+            <ul>
+              <li>One staff login, roles, module licensing, branding</li>
+            </ul>
+          </div>
+          <div class="layer">
+            <span class="lname">Linked to</span>
+            <div class="chips"><span class="chip ext">OPERA PMS</span></div>
+            <ul>
+              <li>Stays in, hourly (today)</li>
+              <li>Two-way sync through OWS (Phase 3)</li>
+            </ul>
+          </div>
+          <div class="key">
+            <span><i style="background: var(--p1)"></i>Phase 1</span
+            ><span><i style="background: var(--p2)"></i>Phase 2</span
+            ><span><i style="background: var(--p3)"></i>Phase 3</span
+            ><span><i style="background: var(--p4)"></i>Phase 4</span>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-mods">
+        <div class="sec-head">
+          <h2 id="h-mods">Modules and pricing</h2>
+          <p>
+            Each module has a fixed price and is licensed, accepted and
+            warrantied on its own. Open a module to see what it covers.
+          </p>
+        </div>
+
+        <div class="mod-group" style="--c: var(--p1)">
+          <div class="mod-head">
+            <h3>Phase 1 · Guest app and operations</h3>
+            <span class="num">₱700,000</span
+            ><span class="pill done">Delivered, live</span>
+          </div>
+          <details style="--c: var(--p1)">
+            <summary>
+              Platform and hospitality core<span class="sp"></span
+              ><span class="num">₱150,000</span>
+            </summary>
+            <div class="body">
+              <div>
+                <h4>Staff access</h4>
+                <ul>
+                  <li>
+                    One staff login for every module, usable on a phone, tablet
+                    or desktop, in light or dark mode
+                  </li>
+                  <li>
+                    Roles Solea defines itself, each with a description of what
+                    it is for
+                  </li>
+                  <li>
+                    Access set per screen and per action, with exceptions for
+                    one person and managers who can manage their own team's
+                    access
+                  </li>
+                  <li>
+                    Every permission and setting explained in plain words, with
+                    search
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4>Property setup</h4>
+                <ul>
+                  <li>
+                    Properties, buildings, rooms and stays; rooms grouped by
+                    building everywhere
+                  </li>
+                  <li>
+                    Rooms carry a description; a room that can't be deleted can
+                    be archived
+                  </li>
+                  <li>
+                    Departments set per property, each with its own colour
+                  </li>
+                  <li>
+                    Hotel features switched on and off from admin, so guests
+                    only see what is running
+                  </li>
+                  <li>Hotel logo, name and branding edited from settings</li>
+                </ul>
+              </div>
+              <div>
+                <h4>Room QR</h4>
+                <ul>
+                  <li>
+                    One QR card per room: the guest scans it and is in, no
+                    sign-up, no app to download
+                  </li>
+                  <li>
+                    QR sheets printed with Solea's own artwork behind the code,
+                    label size and room description chosen per template
+                  </li>
+                  <li>Print all rooms or only selected ones, or save as PDF</li>
+                  <li>
+                    When a room is vacated the guest session ends, so the next
+                    guest starts clean
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4>Guest home</h4>
+                <ul>
+                  <li>
+                    Branded as the hotel, with category cards written in the
+                    guest's terms ("Need fresh towels?")
+                  </li>
+                  <li>
+                    Can be added to the phone's home screen with the Solea icon
+                    and name
+                  </li>
+                  <li>Shows only the modules Solea has switched on</li>
+                </ul>
+              </div>
+              <div>
+                <h4>Staff tools and privacy</h4>
+                <ul>
+                  <li>Sidebar badges for overdue, late and escalated items</li>
+                  <li>
+                    Announcements page with release news, so staff see what
+                    changed
+                  </li>
+                  <li>
+                    Guests agree to the privacy policy when they send something
+                  </li>
+                  <li>
+                    ID photos (PWD and senior discount) checked for signs of a
+                    fake and deleted automatically after use
+                  </li>
+                  <li>
+                    System problems reported to the support team automatically
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </details>
+          <details style="--c: var(--p1)">
+            <summary>
+              Property map and guest pages (compendium)<span class="sp"></span
+              ><span class="num">₱50,000</span>
+            </summary>
+            <div class="body">
+              <div>
+                <h4>Interactive property map</h4>
+                <ul>
+                  <li>
+                    Map of the property on the guest home, with labels that stay
+                    visible or show on tap
+                  </li>
+                  <li>
+                    Hotspots carry photos, video, YouTube links and a contact
+                    number the guest can call
+                  </li>
+                  <li>
+                    Map builder for staff: drag, zoom, multi-select, full
+                    screen, with guardrails against accidental edits
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4>Guest pages and compendium</h4>
+                <ul>
+                  <li>
+                    Digital hotel compendium: hotel information, facilities and
+                    services in the guest app, replacing the printed in-room
+                    folder
+                  </li>
+                  <li>
+                    Extra guest pages built from ready parts: information, photo
+                    gallery, catalogue and sign-up form
+                  </li>
+                  <li>S24 store catalogue for guests to browse</li>
+                  <li>
+                    Fit Health Club page with photos and membership registration
+                    sent to staff as a request
+                  </li>
+                  <li>Each page switched on or off per property</li>
+                </ul>
+              </div>
+            </div>
+          </details>
+          <details style="--c: var(--p1)">
+            <summary>
+              In-room dining and kitchen<span class="sp"></span
+              ><span class="num">₱150,000</span>
+            </summary>
+            <div class="body">
+              <div>
+                <h4>In-room dining</h4>
+                <ul>
+                  <li>
+                    Menu by category with photos, calories, serving size ("Good
+                    for 2 persons"), variants and multiple options per dish
+                  </li>
+                  <li>Set meals with included choices and add-on prices</li>
+                  <li>
+                    Serving hours per category and a closed state; outside
+                    limited service hours, items are held and sent when the
+                    kitchen opens
+                  </li>
+                  <li>
+                    Stock counts and daily limits; one tap to mark a dish sold
+                    out
+                  </li>
+                  <li>
+                    Tray checkout with order notes and the payment methods Solea
+                    switches on: charge to room (only for rooms front desk
+                    allows), cash, card or GCash
+                  </li>
+                  <li>
+                    PWD and senior citizen discount claimed at checkout with an
+                    ID photo
+                  </li>
+                  <li>
+                    Wait time shown to the guest, based on cooking time and how
+                    busy the kitchen is
+                  </li>
+                  <li>
+                    Shared menus and kitchens across outlets; photos can be
+                    hidden property-wide
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4>Kitchen</h4>
+                <ul>
+                  <li>
+                    Kitchen boards on a tablet or TV, refreshed every 15
+                    seconds; each dish routed to the kitchen that cooks it
+                  </li>
+                  <li>Late tickets flagged against each dish's cook time</li>
+                  <li>
+                    Staff add dishes or change quantities on open orders, and
+                    cancel with a recorded reason
+                  </li>
+                  <li>
+                    Done column keeps today and yesterday; read-only mode for
+                    screens that only watch
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </details>
+          <details style="--c: var(--p1)">
+            <summary>
+              Restaurants<span class="sp"></span
+              ><span class="num">₱70,000</span>
+            </summary>
+            <div class="body">
+              <div>
+                <h4>Menus and table booking</h4>
+                <ul>
+                  <li>
+                    Full menu pages with photos, menu scans that zoom by pinch,
+                    and video
+                  </li>
+                  <li>
+                    Tables booked in 15-minute slots within opening hours and
+                    seating capacity, with adults, kids and high chairs
+                  </li>
+                  <li>
+                    Pre-order dishes with the booking; the kitchen sees them
+                    ahead of arrival
+                  </li>
+                  <li>
+                    No-shows cancelled after 15 minutes; staff move bookings,
+                    run the day by phone and settle the table and dishes
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </details>
+          <details style="--c: var(--p1)">
+            <summary>
+              Guest requests<span class="sp"></span
+              ><span class="num">₱60,000</span>
+            </summary>
+            <div class="body">
+              <div>
+                <h4>What guests ask for</h4>
+                <ul>
+                  <li>
+                    Guest picks a category, then taps items from an icon grid:
+                    towels, toiletries, luggage help, repairs and more
+                  </li>
+                  <li>
+                    Several items in one request, with variants, custom
+                    questions, photos and per-item limits
+                  </li>
+                  <li>
+                    Each item goes to the right department; "Other" goes to GSO
+                    to sort, and staff can pass any item to another department
+                  </li>
+                  <li>Staff log a request for a guest who calls the desk</li>
+                  <li>
+                    Repairs linked to a register of room equipment, feeding the
+                    engineering report
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4>Requests board</h4>
+                <ul>
+                  <li>
+                    Board by room and department: Received, In progress, Ready,
+                    On the way, Done, with time spent in each stage
+                  </li>
+                  <li>
+                    Cards dragged either way; a wrong move undone with a reason
+                  </li>
+                  <li>Blocked status with a note the guest sees</li>
+                  <li>
+                    Staff alerted to new requests; follow-up alert when nobody
+                    picks one up; overdue flags
+                  </li>
+                  <li>
+                    Activity log on every request: who changed what, and when
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4>Guest history and feedback</h4>
+                <ul>
+                  <li>
+                    My Requests shows every order, request and booking with live
+                    status and full detail
+                  </li>
+                  <li>Guest marks a request done and rates it</li>
+                  <li>
+                    Check-out from the guest app once open items are finished,
+                    with a stay rating
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </details>
+          <details style="--c: var(--p1)">
+            <summary>
+              Guest chat and AI assistant<span class="sp"></span
+              ><span class="num">₱70,000</span>
+            </summary>
+            <div class="body">
+              <div>
+                <h4>Assistant and staff chat</h4>
+                <ul>
+                  <li>
+                    Chat always one tap away; the AI assistant answers from
+                    Solea's own information in the guest's language
+                  </li>
+                  <li>
+                    Answers link straight to the dish or service, with photos,
+                    and can hand the guest a filled-in order to confirm
+                  </li>
+                  <li>
+                    Each message checked for complaints and urgent needs, raised
+                    to staff, then to a supervisor if unanswered
+                  </li>
+                  <li>
+                    Staff message console: take over any chat, start a chat with
+                    a guest from an order or request, unread badges
+                  </li>
+                  <li>
+                    Protected against attempts to trick the assistant; attempts
+                    logged for review
+                  </li>
+                  <li>
+                    Knowledge base edited by Solea, with a test area and drafts
+                    made from pasted text
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </details>
+          <details style="--c: var(--p1)">
+            <summary>
+              Reports and analytics<span class="sp"></span
+              ><span class="num">₱40,000</span>
+            </summary>
+            <div class="body">
+              <div>
+                <h4>Charts and reports</h4>
+                <ul>
+                  <li>
+                    Charts for orders, requests, dish choices and taps on guest
+                    pages
+                  </li>
+                  <li>
+                    Guest visits: QR scans, how many go on to order or request,
+                    and the pages they open
+                  </li>
+                  <li>Management reports with the figures Solea asked for</li>
+                </ul>
+              </div>
+            </div>
+          </details>
+          <details style="--c: var(--p1)">
+            <summary>
+              Reservations (Court, Spa)<span class="sp"></span
+              ><span class="num">₱50,000</span>
+            </summary>
+            <div class="body">
+              <div>
+                <h4>Guests</h4>
+                <ul>
+                  <li>
+                    Book several hours and several courts at once, up to a daily
+                    limit per room
+                  </li>
+                  <li>
+                    Price shown before booking, from rates by time of day; the
+                    quoted price is kept with the booking
+                  </li>
+                  <li>Rent equipment, checked against stock</li>
+                  <li>
+                    Free hours included with the stay taken off the booking
+                    automatically
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4>Staff</h4>
+                <ul>
+                  <li>
+                    Court calendar: approve, decline, move or reschedule
+                    bookings
+                  </li>
+                  <li>Record walk-ins and rent equipment to them</li>
+                  <li>Weekly schedules and closures per court</li>
+                  <li>Free hours changed for one stay from Room Ops</li>
+                  <li>
+                    Finished bookings clear themselves; the whole module can be
+                    switched off
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </details>
+          <details style="--c: var(--p1)">
+            <summary>
+              Room Ops and OPERA sync<span class="sp"></span
+              ><span class="num">₱60,000</span>
+            </summary>
+            <div class="body">
+              <div>
+                <h4>Room board</h4>
+                <ul>
+                  <li>
+                    Tabs for Arrivals, Checked In, Stay Overs, Extended Stays,
+                    Due Outs, Checked Out and Early Departures, usable on a
+                    phone
+                  </li>
+                  <li>
+                    Each room shows the guest's full name, arrival and departure
+                    dates; late check-outs in pink
+                  </li>
+                  <li>
+                    Quick numpad to jump to a room; rooms grouped by building
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4>Front desk actions</h4>
+                <ul>
+                  <li>
+                    Check in and check out; open requests shown first so nothing
+                    is left behind
+                  </li>
+                  <li>Move a guest to another room, or swap two rooms</li>
+                  <li>Undo a check-in or check-out made by mistake</li>
+                  <li>
+                    Late check-out or early check-in time set per stay; stay
+                    extensions recorded
+                  </li>
+                  <li>Rooms allowed to charge to room ticked at check-in</li>
+                </ul>
+              </div>
+              <div>
+                <h4>OPERA sync</h4>
+                <ul>
+                  <li>
+                    OPERA arrivals and departures brought in every hour by an
+                    agent on the hotel server; no retyping
+                  </li>
+                  <li>Agent connected, monitored and controlled from Daloy</li>
+                  <li>
+                    Preview mode shows what a file would change before it is
+                    applied
+                  </li>
+                  <li>
+                    Safety limits stop a bad file from checking out half the
+                    hotel
+                  </li>
+                  <li>
+                    A staff change made in the last 24 hours wins over the
+                    import
+                  </li>
+                  <li>Every OPERA file kept and downloadable</li>
+                </ul>
+              </div>
+              <div>
+                <h4>Room reports</h4>
+                <ul>
+                  <li>
+                    Occupancy, stays, room activity, front desk and check-out
+                    reports
+                  </li>
+                  <li>
+                    Nightly room snapshot from 18 November 2026 builds the
+                    history
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="mod-group" style="--c: var(--p2)">
+          <div class="mod-head">
+            <h3>Phase 2 · Loyalty</h3>
+            <span class="num">₱450,000 · Dec 2026 to Feb 2027</span>
+          </div>
+          <details style="--c: var(--p2)">
+            <summary>
+              Solea Squad<span class="sp"></span
+              ><span class="num">₱150,000</span>
+            </summary>
+            <div class="body">
+              <div>
+                <h4>Program</h4>
+                <ul>
+                  <li>
+                    One membership across every Solea property, one member per
+                    email
+                  </li>
+                  <li>
+                    Program name, logo and colour set by Solea; staff see "Solea
+                    Squad" in the app menu
+                  </li>
+                  <li>
+                    Program terms written and updated by Solea; earlier versions
+                    kept, and every member's accepted version recorded
+                  </li>
+                  <li>
+                    Its own module and licence, kept separate from the guest app
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4>Joining</h4>
+                <ul>
+                  <li>
+                    Front desk enrolls a guest on a tablet; the guest ticks the
+                    terms on a hand-off screen
+                  </li>
+                  <li>
+                    Guests join themselves from the guest web with "Become a
+                    member", and are logged in straight away
+                  </li>
+                  <li>
+                    Guests can join any time and earn on their whole current
+                    stay
+                  </li>
+                  <li>
+                    Sign-up accepted only from Solea's own websites, with limits
+                    against abuse
+                  </li>
+                  <li>
+                    Members log in to the guest web with a password; logging in
+                    links their current stay, and they see their points and tier
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4>Points and tiers</h4>
+                <ul>
+                  <li>
+                    Points set by Solea for each kind of activity: per night on
+                    check-out, per peso spent on dining and services (net of
+                    VAT), fixed per court booking, and a one-time sign-up bonus
+                  </li>
+                  <li>
+                    Points arrive within a minute of the stay, order or booking
+                    completing, and are taken back if it is cancelled or undone
+                  </li>
+                  <li>
+                    Tiers set by Solea, each with a lifetime-points threshold
+                    and an earn multiplier; members move up automatically and
+                    never drop
+                  </li>
+                  <li>
+                    Supervisors add or deduct points with a reason; balances
+                    never go below zero
+                  </li>
+                  <li>
+                    Every point change recorded with its source, for example
+                    "Check-out, Room 412, 3 nights"
+                  </li>
+                  <li>
+                    Points never expire; redeeming points is not part of this
+                    phase
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4>Member management</h4>
+                <ul>
+                  <li>Member list with search by name, email or phone</li>
+                  <li>
+                    Profile with contact details, terms accepted, balance, tier,
+                    notes and full activity history
+                  </li>
+                  <li>
+                    Front desk edits contact details and adds notes; notes are
+                    never edited or deleted
+                  </li>
+                  <li>
+                    Admins export members to CSV, deactivate and reactivate
+                    members, and merge duplicates into one
+                  </li>
+                  <li>Separate front desk, supervisor and admin roles</li>
+                  <li>
+                    Existing Solea Squad members brought over from the current
+                    app before go-live, with their balance and tier
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </details>
+          <details style="--c: var(--p2)">
+            <summary>
+              Member app<span class="sp"></span
+              ><span class="num">₱300,000</span>
+            </summary>
+            <ul>
+              <li>
+                iPhone and Android, listed on the App Store and Google Play
+              </li>
+              <li>Scanning the room QR links the member to their stay</li>
+              <li>Same in-stay services as the guest web</li>
+              <li>Map, points balance and history, profile</li>
+              <li>Same look and layout as the redesigned guest web app</li>
+            </ul>
+          </details>
+          <details style="--c: var(--p2)">
+            <summary>
+              Guest web app (redesign)<span class="sp"></span
+              ><span class="num">₱0</span>
+            </summary>
+            <ul>
+              <li>Fresh design for the guest web, at no charge</li>
+              <li>
+                Modelled on the Ascott app, with ideas from the IHG and Hilton
+                apps
+              </li>
+              <li>
+                Same look and layout as the member app, so guests move between
+                them without relearning
+              </li>
+              <li>
+                Every Phase 1 guest service carried over unchanged: menus,
+                requests, chat, court booking, map and guest pages
+              </li>
+            </ul>
+          </details>
+        </div>
+
+        <div class="mod-group" style="--c: var(--p3)">
+          <div class="mod-head">
+            <h3>Phase 3 · Hotel operations</h3>
+            <span class="num">₱1,150,000 · Feb to Apr 2027</span>
+          </div>
+          <details style="--c: var(--p3)">
+            <summary>
+              Front office<span class="sp"></span
+              ><span class="num">₱600,000</span>
+            </summary>
+            <ul>
+              <li>Reservations desk and walk-ins</li>
+              <li>Guest folios and billing</li>
+              <li>Night audit</li>
+              <li>For properties running without OPERA</li>
+            </ul>
+          </details>
+          <details style="--c: var(--p3)">
+            <summary>
+              OPERA integration (OWS two-way sync)<span class="sp"></span
+              ><span class="num">₱50,000</span>
+            </summary>
+            <ul>
+              <li>
+                Two-way sync between Daloy and OPERA through OPERA Web Services
+                (OWS), installed on Solea's OPERA by Solea IT
+              </li>
+              <li>
+                Daloy to OPERA: reservations made in Daloy, at the front office
+                or online, are created and updated in OPERA, along with
+                check-ins, check-outs and room moves
+              </li>
+              <li>
+                OPERA to Daloy: new bookings, changes, cancellations and room
+                status made in OPERA flow back into Daloy, so both always match
+              </li>
+              <li>Alerts when OPERA cannot be reached</li>
+            </ul>
+          </details>
+          <details style="--c: var(--p3)">
+            <summary>
+              Banquet<span class="sp"></span><span class="num">₱500,000</span>
+            </summary>
+            <ul>
+              <li>Venue calendar</li>
+              <li>Function bookings, quotes and packages</li>
+              <li>Banquet event orders for kitchen and setup teams</li>
+            </ul>
+          </details>
+        </div>
+
+        <div class="mod-group" style="--c: var(--p4)">
+          <div class="mod-head">
+            <h3>Phase 4 · Direct booking and sales</h3>
+            <span class="num">₱1,450,000 · Mar to Jun 2027</span>
+          </div>
+          <details style="--c: var(--p4)">
+            <summary>
+              Booking engine<span class="sp"></span
+              ><span class="num">₱450,000</span>
+            </summary>
+            <ul>
+              <li>
+                Direct booking website for every Solea property, linked from the
+                hotel website
+              </li>
+              <li>Search, room types, member and public rates, promos</li>
+              <li>
+                Non-members see the member rate with "join to unlock" and can
+                always book the public rate
+              </li>
+              <li>Daily availability from OPERA, 365 days ahead</li>
+              <li>Each booking written to OPERA through the OWS integration</li>
+              <li>Confirmation emails</li>
+              <li>
+                Stay booking inside the member app, with member rates and online
+                payment
+              </li>
+            </ul>
+          </details>
+          <details style="--c: var(--p4)">
+            <summary>
+              Online payments<span class="sp"></span
+              ><span class="num">₱100,000</span>
+            </summary>
+            <ul>
+              <li>One payment gateway</li>
+              <li>
+                Card check for flexible rates, prepayment for non-refundable
+                rates
+              </li>
+              <li>Refunds from admin</li>
+            </ul>
+          </details>
+          <details style="--c: var(--p4)">
+            <summary>
+              POS<span class="sp"></span><span class="num">₱600,000</span>
+            </summary>
+            <ul>
+              <li>Restaurants, bars and outlets</li>
+              <li>Tables, bills and split checks</li>
+              <li>Charge to room</li>
+              <li>Shift close</li>
+            </ul>
+          </details>
+          <details style="--c: var(--p4)">
+            <summary>
+              Channel manager<span class="sp"></span
+              ><span class="num">₱300,000</span>
+            </summary>
+            <ul>
+              <li>
+                Rates and availability sent to booking sites (Booking.com,
+                Agoda, Expedia)
+              </li>
+              <li>Their bookings pulled in</li>
+            </ul>
+          </details>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-bill">
+        <div class="sec-head">
+          <h2 id="h-bill">Payment schedule</h2>
+          <p>
+            Phases 2 to 4 are billed 40% at start, 40% when Solea accepts them
+            in testing and 20% at go-live. Acceptance is an explicit written
+            sign-off against Solea's own checklist. Phase 1 is delivered, so it
+            is billed in full on sign-off.
+          </p>
+        </div>
+        <div class="bill">
+          <div class="panel scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Milestone</th>
+                  <th>Month</th>
+                  <th class="r">Amount (₱)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="ph" style="--c: var(--p1)">
+                  <td colspan="3">Phase 1 · Guest app and operations</td>
+                </tr>
+                <tr>
+                  <td>Sign-off of delivered phase</td>
+                  <td>Dec 2026</td>
+                  <td class="r num">700,000</td>
+                </tr>
+                <tr class="ph" style="--c: var(--p2)">
+                  <td colspan="3">Phase 2 · Loyalty</td>
+                </tr>
+                <tr>
+                  <td>Start, 40%</td>
+                  <td>Dec 2026</td>
+                  <td class="r num">180,000</td>
+                </tr>
+                <tr>
+                  <td>Accepted in testing, 40%</td>
+                  <td>Feb 2027</td>
+                  <td class="r num">180,000</td>
+                </tr>
+                <tr>
+                  <td>Go-live, 20%</td>
+                  <td>Feb 2027</td>
+                  <td class="r num">90,000</td>
+                </tr>
+                <tr class="ph" style="--c: var(--p3)">
+                  <td colspan="3">Phase 3 · Hotel operations</td>
+                </tr>
+                <tr>
+                  <td>Start, 40%</td>
+                  <td>Feb 2027</td>
+                  <td class="r num">460,000</td>
+                </tr>
+                <tr>
+                  <td>Accepted in testing, 40%</td>
+                  <td>Apr 2027</td>
+                  <td class="r num">460,000</td>
+                </tr>
+                <tr>
+                  <td>Go-live, 20%</td>
+                  <td>Apr 2027</td>
+                  <td class="r num">230,000</td>
+                </tr>
+                <tr class="ph" style="--c: var(--p4)">
+                  <td colspan="3">Phase 4 · Direct booking and sales</td>
+                </tr>
+                <tr>
+                  <td>Start, 40%</td>
+                  <td>Mar 2027</td>
+                  <td class="r num">580,000</td>
+                </tr>
+                <tr>
+                  <td>Accepted in testing, 40%</td>
+                  <td>Jun 2027</td>
+                  <td class="r num">580,000</td>
+                </tr>
+                <tr>
+                  <td>Go-live, 20%</td>
+                  <td>Jun 2027</td>
+                  <td class="r num">290,000</td>
+                </tr>
+                <tr class="total">
+                  <td colspan="2">Total</td>
+                  <td class="r num">3,750,000</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <div class="sec-head" style="margin-bottom: 14px">
+              <h3>Billing by month</h3>
+              <p class="note">Coloured by phase</p>
+            </div>
+            <div class="months" id="months"></div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-terms">
+        <div class="sec-head"><h2 id="h-terms">Terms</h2></div>
+        <div class="terms">
+          <div class="panel">
+            <h3>Included</h3>
+            <ul>
+              <li>
+                60 days of bug fixes per module, from its recorded go-live
+              </li>
+              <li>One training session per department for each module</li>
+              <li>
+                A short how-to per module and department, inside the system's
+                help
+              </li>
+              <li>
+                Menus, rooms, QR cards and settings loaded with Solea's data
+              </li>
+              <li>
+                Installed on Solea's on-site server, under the same staff login
+              </li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Not included</h3>
+            <ul>
+              <li>
+                Monthly support and hosting after warranty (quoted separately)
+              </li>
+              <li>
+                Servers, network and Wi-Fi changes, QR card printing, POS
+                hardware
+              </li>
+              <li>
+                Third-party fees: payment gateway, Apple and Google developer
+                accounts, AI usage, channel manager connection to booking sites
+              </li>
+              <li>
+                OPERA licences, including the OWS module, and OPERA setup (Solea
+                IT)
+              </li>
+              <li>
+                Changes beyond agreed scope, at
+                <span class="num">₱8,000</span> per working day
+              </li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Needed from Solea</h3>
+            <ul>
+              <li>
+                Solea Squad points per activity, tier names, thresholds and
+                multipliers, program terms and logo
+              </li>
+              <li>
+                Member data from the current Solea Squad app, for the move
+              </li>
+              <li>Payment gateway choice (PayMongo or BDO)</li>
+              <li>
+                OPERA folio and allotment report formats; OWS installed and
+                licensed on Solea's OPERA
+              </li>
+              <li>Booking sites the channel manager must connect to</li>
+              <li>POS outlets in scope and BIR registration requirements</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        Daloy proposal for Solea Hotels · 15 December 2026 · All prices in
+        Philippine pesos.
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        var MONTHS = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec",
+        ];
+        function t(s) {
+          var p = s.split("-");
+          return Date.UTC(+p[0], +p[1] - 1, +p[2]);
+        }
+        function fmt(s) {
+          var p = s.split("-");
+          return MONTHS[+p[1] - 1] + " " + +p[2];
+        }
+        var START = t("2026-12-01"),
+          END = t("2027-06-30"),
+          TODAY = "2026-12-15";
+        function pct(s) {
+          return (((t(s) - START) / (END - START)) * 100).toFixed(3) + "%";
+        }
+        var monthStarts = [
+          "2026-12-01",
+          "2027-01-01",
+          "2027-02-01",
+          "2027-03-01",
+          "2027-04-01",
+          "2027-05-01",
+          "2027-06-01",
+        ];
+        var phases = [
+          { n: 1, name: "Phase 1 · Guest app and operations", done: true },
+          {
+            n: 2,
+            name: "Phase 2 · Loyalty",
+            golive: "2027-02-12",
+            rows: [
+              ["Solea Squad", "2026-12-15", "2027-01-05"],
+              ["Member app", "2027-01-04", "2027-02-12"],
+              ["Guest web app (redesign)", "2027-01-04", "2027-02-12"],
+            ],
+          },
+          {
+            n: 3,
+            name: "Phase 3 · Hotel operations",
+            golive: "2027-04-23",
+            rows: [
+              ["Front office", "2027-02-15", "2027-04-16"],
+              [
+                "OPERA integration (OWS two-way sync)",
+                "2027-02-15",
+                "2027-03-12",
+              ],
+              ["Banquet", "2027-03-15", "2027-04-23"],
+            ],
+          },
+          {
+            n: 4,
+            name: "Phase 4 · Direct booking and sales",
+            golive: "2027-06-11",
+            left: true,
+            rows: [
+              ["Booking engine", "2027-03-29", "2027-05-21"],
+              ["POS", "2027-04-19", "2027-06-04"],
+              ["Online payments", "2027-04-26", "2027-05-21"],
+              ["Channel manager", "2027-05-10", "2027-06-11"],
+            ],
+          },
+        ];
+        function el(tag, cls, html) {
+          var e = document.createElement(tag);
+          if (cls) e.className = cls;
+          if (html != null) e.innerHTML = html;
+          return e;
+        }
+        function track(withLabels) {
+          var tr = el("div", "g-track");
+          monthStarts.forEach(function (m) {
+            var line = el("div", "g-month");
+            line.style.left = pct(m);
+            tr.appendChild(line);
+            if (withLabels) {
+              var l = el(
+                "div",
+                "g-month-lbl",
+                MONTHS[+m.split("-")[1] - 1] +
+                  '<span class="yr"> ' +
+                  m.slice(2, 4) +
+                  "</span>",
+              );
+              l.style.left = pct(m);
+              tr.appendChild(l);
+            }
+          });
+          var td = el("div", "g-today");
+          td.style.left = pct(TODAY);
+          tr.appendChild(td);
+          return tr;
+        }
+        var g = document.getElementById("gantt");
+        var head = el("div", "g-row head");
+        head.appendChild(el("div", "g-label", ""));
+        var ht = track(true);
+        head.appendChild(ht);
+        g.appendChild(head);
+        phases.forEach(function (ph) {
+          var c = "var(--p" + ph.n + ")";
+          var pr = el("div", "g-row phase-row");
+          pr.style.setProperty("--c", c);
+          pr.appendChild(
+            el(
+              "div",
+              "g-label",
+              '<span class="g-phase">' +
+                ph.name +
+                "</span>" +
+                (ph.golive
+                  ? '<small class="m-only">Go-live ' +
+                    fmt(ph.golive) +
+                    "</small>"
+                  : ""),
+            ),
+          );
+          var pt = track(false);
+          if (ph.done) {
+            var d = el("span", "pill done g-done", "Delivered, live at Solea");
+            pt.appendChild(d);
+          } else {
+            var ms = el("div", "g-ms");
+            ms.style.left = pct(ph.golive);
+            pt.appendChild(ms);
+            var ml = el(
+              "div",
+              "g-ms-lbl" + (ph.left ? " left" : ""),
+              "Go-live " + fmt(ph.golive),
+            );
+            ml.style.left = pct(ph.golive);
+            pt.appendChild(ml);
+          }
+          pr.appendChild(pt);
+          g.appendChild(pr);
+          (ph.rows || []).forEach(function (r) {
+            var row = el("div", "g-row");
+            row.style.setProperty("--c", c);
+            row.appendChild(
+              el(
+                "div",
+                "g-label",
+                r[0] + "<small>" + fmt(r[1]) + " to " + fmt(r[2]) + "</small>",
+              ),
+            );
+            var rt = track(false);
+            var b = el("div", "g-bar");
+            b.style.left = pct(r[1]);
+            b.style.width =
+              (((t(r[2]) - t(r[1])) / (END - START)) * 100).toFixed(3) + "%";
+            b.title = r[0] + ": " + fmt(r[1]) + " to " + fmt(r[2]);
+            rt.appendChild(b);
+            row.appendChild(rt);
+            g.appendChild(row);
+          });
+        });
+        var foot = el("div", "g-row head");
+        foot.style.borderBottom = "none";
+        foot.style.borderTop = "1px solid var(--line)";
+        foot.style.marginTop = "6px";
+        foot.appendChild(el("div", "g-label", ""));
+        var ft = track(false);
+        var tl = el("div", "g-today-lbl", "Today, 15 Dec");
+        tl.style.left = pct(TODAY);
+        ft.appendChild(tl);
+        foot.appendChild(ft);
+        g.appendChild(foot);
+
+        var bill = [
+          [
+            "Dec 2026",
+            [
+              [1, 700000],
+              [2, 180000],
+            ],
+          ],
+          ["Jan 2027", []],
+          [
+            "Feb 2027",
+            [
+              [2, 270000],
+              [3, 460000],
+            ],
+          ],
+          ["Mar 2027", [[4, 580000]]],
+          ["Apr 2027", [[3, 690000]]],
+          ["May 2027", []],
+          ["Jun 2027", [[4, 870000]]],
+        ];
+        var max = 0;
+        bill.forEach(function (b) {
+          var s = b[1].reduce(function (a, x) {
+            return a + x[1];
+          }, 0);
+          b.total = s;
+          if (s > max) max = s;
+        });
+        var box = document.getElementById("months");
+        bill.forEach(function (b) {
+          var row = el("div", "m-row");
+          row.appendChild(el("span", "", b[0]));
+          var bar = el("div", "bar");
+          b[1].forEach(function (x) {
+            var s = el("span");
+            s.style.width = ((x[1] / max) * 100).toFixed(2) + "%";
+            s.style.background = "var(--p" + x[0] + ")";
+            s.title = "Phase " + x[0] + ": ₱" + x[1].toLocaleString("en-US");
+            bar.appendChild(s);
+          });
+          row.appendChild(bar);
+          row.appendChild(
+            el(
+              "span",
+              "amt num" + (b.total ? "" : " zero"),
+              b.total ? "₱" + b.total.toLocaleString("en-US") : "none",
+            ),
+          );
+          box.appendChild(row);
+        });
+      })();
+    </script>
+  </body>
+</html>

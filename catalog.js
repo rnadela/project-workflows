@@ -49,8 +49,16 @@ window.CATALOG = {
     {
       id: "solea",
       name: "Solea",
-      summary: "Guest flow previews.",
+      summary: "Guest flow previews and the Daloy proposal.",
       docs: [
+        {
+          title: "Daloy for Solea Hotels",
+          path: "solea/proposal/",
+          type: "Proposal",
+          updated: "2026-12-20",
+          summary:
+            "Four-phase proposal: modules and what each covers, timeline to June 2027, fixed prices and payment schedule.",
+        },
         {
           title: "Guest flow map",
           path: "solea/guest-flow/",
