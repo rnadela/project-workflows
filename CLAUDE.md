@@ -16,6 +16,7 @@ Static, client-facing workflow pages for multiple projects, served at https://do
 - `index.html`: home page: project sidebar, search and one documents table (newest first), `#<project-id>` deep links. Don't hand-write rows here.
 - `<project>/index.html`: optional. If present, it redirects to `../#<project-id>` (meta refresh + `location.replace`, see `agapay/index.html` in git history). Never maintain a second card list.
 - `.nojekyll`: keep it, so GitHub Pages serves files as-is.
+- `favicon.svg` (+ `favicon.png` 32px, `apple-touch-icon.png` 180px, rendered from it with `rsvg-convert`): site icon. Every page links all three in `<head>` (relative, e.g. `../../favicon.svg`).
 
 ## Adding a document
 
