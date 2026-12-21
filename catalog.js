@@ -25,9 +25,9 @@ window.CATALOG = {
           path: "daloy/module-split/",
           type: "Decision record",
           technical: true,
-          updated: "2026-12-09",
+          updated: "2026-12-21",
           summary:
-            "Proposal for each Daloy instance to build only the modules it installs: how it works, prototype results, costs and open questions.",
+            "Accepted decision for each Daloy instance to build only the modules it installs: how it works, prototype results, costs and open questions.",
         },
       ],
     },
