@@ -26,6 +26,7 @@ Static, client-facing workflow pages for multiple projects, served at https://do
 4. Reuse existing `type` labels where they fit: `Swimlane`, `Prototype`, `Flow map`.
 5. Update the table in `README.md`.
 6. When changing an existing document, bump its `updated` date.
+7. Record its source artifact in `.claude/skills/ralph-update-docs/sources.json`. Pages are copies of claude.ai artifacts; the `ralph-update-docs` skill checks them for changes and publishes updates.
 
 ## Conventions
 

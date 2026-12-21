@@ -1,0 +1,50 @@
+{
+  "docs": {
+    "solea/proposal": {
+      "slug": "70030de5-37e6-4f5b-9d25-922e77a58175",
+      "url": "https://claude.ai/artifact/EqEskKNYUpmiumJH16UTk8",
+      "kind": "page",
+      "reader": "read_artifact",
+      "syncedVersion": "1797821004-33f7",
+      "localFixes": [
+        "reset CSS (color-scheme, margin, img, [hidden]) is ours; claude.ai adds it around the artifact, so the source lacks it"
+      ]
+    },
+    "solea/guest-flow": {
+      "slug": "37c5d972-5caf-4ba8-ab9b-b1d4694b8895",
+      "url": "https://claude.ai/artifact/7tT6qzYCiCZvY6bcoF3Ppg",
+      "kind": "page",
+      "reader": "read_artifact",
+      "syncedVersion": "1796372898-7d31"
+    },
+    "egg-booking/how-it-works": {
+      "slug": "fdeb553d-e724-4a6d-8483-531083df9ace",
+      "url": "https://claude.ai/artifact/YMbLNn5RtQd6rXNDL8eY9B",
+      "kind": "page",
+      "reader": "read_artifact",
+      "syncedVersion": "1796524991-ce09",
+      "localFixes": [
+        "reset CSS (color-scheme, margin, img, [hidden]) is ours; claude.ai adds it around the artifact, so the source lacks it"
+      ]
+    },
+    "daloy/module-split": {
+      "slug": "4be64ee4-f723-4fea-aaba-8ce8ab37f01e",
+      "url": "https://claude.ai/artifact/ANbnusEWfsjn5fCpA2w9ad",
+      "kind": "page",
+      "reader": "read_shared_artifact",
+      "syncedVersion": "1796753573-cceb",
+      "localFixes": [
+        "folder tree and code samples use <pre>, not <div>, so formatting keeps their line breaks",
+        "graph caption sits below the Core box (y = H - 5); the source overlaps the arrows",
+        "prototype test rows 5 and 6 are in number order; the source has 6 before 5"
+      ]
+    },
+    "daloy/parallel-module-loops": {
+      "slug": "9657302f-f0a7-4063-8433-89074bbec3b5",
+      "url": "https://claude.ai/artifact/KZkdttnRuSQiw5k5bXMeDA",
+      "kind": "whiteboard",
+      "reader": "db_list elements",
+      "syncedVersion": "2026-12-08T18:36:40.201298Z"
+    }
+  }
+}
