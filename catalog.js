@@ -55,7 +55,7 @@ window.CATALOG = {
           title: "Daloy for Solea Hotels",
           path: "solea/proposal/",
           type: "Proposal",
-          updated: "2026-12-20",
+          updated: "2026-12-21",
           summary:
             "Four-phase proposal: modules and what each covers, timeline to June 2027, fixed prices and payment schedule.",
         },
